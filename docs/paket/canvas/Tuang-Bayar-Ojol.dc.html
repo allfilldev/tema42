@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tuang, bayar ojol</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#00586B;text-decoration:none}a:hover{color:#0E1B20}
+button,input{font-family:inherit;margin:0}button{cursor:pointer}button:disabled{cursor:default}
+input::placeholder{color:#56636A;opacity:1}#catatan::placeholder{color:#C6D0D5}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #00586B;outline-offset:2px}
+@keyframes masuk{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes panggil{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width:1280px;height:800px;box-sizing:border-box;overflow:hidden;position:relative;display:flex;flex-direction:column;font-family:Gabarito,system-ui,sans-serif;font-weight:500;font-variant-numeric:tabular-nums;color:#0E1B20;background:#FFFFFF">
+<div style="flex:1;display:flex"><main style="flex:1;padding:20px 28px 28px;display:flex;flex-direction:column;gap:20px"><div style="display:flex;align-items:center;gap:16px"><a href="Tuang-Ojol.dc.html" aria-label="Kembali ke pesanan" style="display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border-radius:10px;font-weight:700;white-space:nowrap;padding:0 18px;background:#FFFFFF;color:#0E1B20;border:1.5px solid #7D8990;width:56px;height:56px;padding:0"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M15 5l-7 7 7 7"></path></svg></a><h1 style="margin:0;font-size:30px;font-weight:800;flex:1">Bayar 021, Ojol A</h1><span style="font-size:18px;color:#56636A">2 gelas</span></div><div role="group" aria-label="Cara bayar" style="display:flex;gap:8px"><button type="button" aria-pressed="true" style="flex:1;height:60px;border-radius:10px;font-size:20px;font-weight:700;background:#0E1B20;color:#FFFFFF;border:0;">Lewat aplikasi</button><a href="Tuang-Bayar-Tunai.dc.html" style="display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border-radius:10px;font-weight:700;white-space:nowrap;padding:0 18px;background:#FFFFFF;color:#0E1B20;border:1.5px solid #7D8990;flex:1;height:60px;font-size:20px">Tunai</a></div><div style="flex:1"></div><div><label for="kode" style="font-size:20px;color:#56636A">Nomor pesanan aplikasi</label><input id="kode" value="4821" style="height:48px;border:1.5px solid #7D8990;border-radius:10px;background:#FFFFFF;color:#0E1B20;font-size:18px;font-weight:600;padding:0 14px;box-sizing:border-box;min-width:0;display:block;width:100%;height:96px;font-size:52px;font-weight:800;margin-top:10px"></div><div style="font-size:19px;line-height:27px;color:#56636A">Cocokkan nomornya dengan layar pengemudi. Uangnya tidak masuk laci.</div><div style="flex:1"></div></main><aside style="width:480px;flex:none;background:#0E1B20;color:#FFFFFF;padding:32px;box-sizing:border-box;display:flex;flex-direction:column;"><div style="font-size:20px;color:#C6D0D5">Dibayar lewat aplikasi</div><div style="font-size:60px;line-height:66px;font-weight:800">Rp31.500</div><div style="display:flex;align-items:center;justify-content:space-between;font-size:20px;margin-top:32px"><span>Jus Mangga</span><span>17.000</span></div><div style="display:flex;align-items:center;justify-content:space-between;font-size:20px;margin-top:12px"><span>Jus Jeruk</span><span>14.500</span></div><div style="flex:1"></div><a href="Tuang-Antrian.dc.html" style="display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border-radius:10px;font-weight:700;white-space:nowrap;padding:0 18px;background:#22E3EA;color:#0E1B20;border:0;height:80px;font-size:26px;font-weight:800;">Simpan ke antrian</a></aside></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

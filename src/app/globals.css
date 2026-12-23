@@ -1,0 +1,159 @@
+@import 'tailwindcss';
+
+/* Token desain, palet Es Batu (PRD 9). Jangan menulis hex mentah di komponen. */
+@theme {
+  --font-sans: var(--font-gabarito), Gabarito, system-ui, sans-serif;
+
+  --color-es: #22e3ea; /* isian tombol utama dan pilihan diubah, selalu teks gelap */
+  --color-es-tekan: #0fc9d1;
+  --color-es-gelap: #00586b; /* tautan, kustom gelas, garis fokus */
+  --color-tinta: #0e1b20;
+  --color-teks-kedua: #56636a;
+  --color-permukaan: #f3f5f7;
+  --color-bawaan: #dfe5e8;
+  --color-garis: #e1e6e9;
+  --color-tepi: #7d8990;
+  --color-siap: #1e7a45;
+  --color-batal: #c8341a;
+  --color-ingat: #7a4d00;
+  --color-ingat-latar: #fff4d6;
+  --color-kurang: #ffd27a;
+  --color-logo: #00586b;
+  --color-logo-light: #22e3ea;
+
+  /* turunan dari canvas */
+  --color-habis-teks: #6b777d; /* teks ubin habis */
+  --color-habis-garis: #b9c2c7; /* garis putus ubin habis */
+  --color-placeholder-redup: #c6d0d5;
+  --color-teks-di-gelap: #c6d0d5; /* teks kedua di panel gelap */
+  --color-redup-di-gelap: #9aa7ad;
+  --color-tinta-2: #2a383e; /* tombol nonaktif di panel gelap */
+  --color-tepi-stiker: #c5cdd2;
+  --color-gelas: #e6eaed; /* badan gelas ilustrasi kosong */
+  --color-gelas-tutup: #c5cdd2;
+  --color-gelas-tambahan: #dde3e6;
+  --color-batang: #c9d2d7; /* batang grafik Laporan */
+  --color-garis-gelap: #33444b; /* garis di panel gelap Tutup shift */
+
+  --radius-ubin: 12px;
+  --radius-tombol: 10px;
+  --radius-dialog: 16px;
+
+  --animate-masuk: masuk 160ms ease-out;
+  --animate-pudar: pudar 160ms ease-out;
+  --animate-sheet: sheet 180ms ease-out;
+  --animate-keluar: keluar 120ms ease-in forwards;
+  --animate-ganti-masuk: masuk 120ms ease-out;
+  --animate-panggil: panggil 200ms ease-out;
+
+  @keyframes masuk {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pudar {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes sheet {
+    from { transform: translateY(100%); }
+    to { transform: none; }
+  }
+  @keyframes keluar {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateY(-8px); }
+  }
+  @keyframes panggil {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-white font-sans font-medium text-tinta antialiased;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+  a {
+    @apply text-es-gelap;
+  }
+  input::placeholder {
+    @apply text-teks-kedua opacity-100;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-es-gelap);
+    outline-offset: 2px;
+  }
+}
+
+@utility tanpa-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Daftar geser di HP memakai scroll tanpa scrollbar (PRD 2.3). */
+@media (max-width: 1023px) {
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Logo All Fill Dev satu warna lewat mask (PRD 11). */
+.logo-mask {
+  -webkit-mask: url('/brand/allfilldev-logo.png') left center / contain no-repeat;
+  mask: url('/brand/allfilldev-logo.png') left center / contain no-repeat;
+}
+
+/* Area cetak hanya tampil saat mencetak (PRD 5.10). */
+#area-cetak {
+  display: none;
+}
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+    margin: 0 !important;
+  }
+  body > *:not(#area-cetak) {
+    display: none !important;
+  }
+  #area-cetak {
+    display: block;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Halaman stiker terakhir tidak menambah halaman kosong. */
+  #area-cetak > :last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

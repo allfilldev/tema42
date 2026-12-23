@@ -1,0 +1,774 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T02:25:00Z"
+ },
+ "title": "Tuang: mockup kasir juice bar",
+ "launch": {
+  "view": "canvas",
+  "page": "tuang"
+ },
+ "pages": [
+  {
+   "id": "tuang",
+   "name": "Tuang"
+  }
+ ],
+ "boards": {
+  "Tuang-Pesanan.dc.html": {
+   "x": 0,
+   "y": 260,
+   "w": 1280,
+   "h": 800,
+   "title": "Pesanan",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Pesanan-Kosong.dc.html": {
+   "x": 1360,
+   "y": 260,
+   "w": 1280,
+   "h": 800,
+   "title": "Pesanan kosong",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Racik.dc.html": {
+   "x": 2720,
+   "y": 260,
+   "w": 1280,
+   "h": 800,
+   "title": "Racik sendiri",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Ojol.dc.html": {
+   "x": 4080,
+   "y": 260,
+   "w": 1280,
+   "h": 800,
+   "title": "Pesanan ojol",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Stamp.dc.html": {
+   "x": 5440,
+   "y": 260,
+   "w": 1280,
+   "h": 800,
+   "title": "Kartu stamp",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Bahan-Habis.dc.html": {
+   "x": 0,
+   "y": 1460,
+   "w": 1280,
+   "h": 800,
+   "title": "Tandai bahan habis",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Mangga-Habis.dc.html": {
+   "x": 1360,
+   "y": 1460,
+   "w": 1280,
+   "h": 800,
+   "title": "Mangga habis di keranjang",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Ganti-Menu.dc.html": {
+   "x": 2720,
+   "y": 1460,
+   "w": 1280,
+   "h": 800,
+   "title": "Ganti menu, sudah dibayar tunai",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Ganti-Menu-Ojol.dc.html": {
+   "x": 4080,
+   "y": 1460,
+   "w": 1280,
+   "h": 800,
+   "title": "Ganti menu, pesanan ojol",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Bayar-Tunai.dc.html": {
+   "x": 0,
+   "y": 2660,
+   "w": 1280,
+   "h": 800,
+   "title": "Bayar tunai",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Bayar-QRIS.dc.html": {
+   "x": 1360,
+   "y": 2660,
+   "w": 1280,
+   "h": 800,
+   "title": "Bayar QRIS",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Bayar-Campur.dc.html": {
+   "x": 2720,
+   "y": 2660,
+   "w": 1280,
+   "h": 800,
+   "title": "Bayar campur",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Bayar-Ojol.dc.html": {
+   "x": 4080,
+   "y": 2660,
+   "w": 1280,
+   "h": 800,
+   "title": "Bayar ojol",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Selesai.dc.html": {
+   "x": 5440,
+   "y": 2660,
+   "w": 1280,
+   "h": 800,
+   "title": "Lunas, cetak stiker",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Struk.dc.html": {
+   "x": 6800,
+   "y": 2660,
+   "w": 1280,
+   "h": 800,
+   "title": "Struk bila diminta",
+   "page": "tuang"
+  },
+  "Tuang-Antrian.dc.html": {
+   "x": 0,
+   "y": 3860,
+   "w": 1280,
+   "h": 800,
+   "title": "Antrian racik",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Panggil.dc.html": {
+   "x": 1360,
+   "y": 3860,
+   "w": 1280,
+   "h": 800,
+   "title": "Panggil, nomor besar di tablet",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Antrian-Putus.dc.html": {
+   "x": 2720,
+   "y": 3860,
+   "w": 1280,
+   "h": 800,
+   "title": "Layar antrian terputus",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Antrian-Kosong.dc.html": {
+   "x": 4080,
+   "y": 3860,
+   "w": 1280,
+   "h": 800,
+   "title": "Antrian kosong",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Layar-Antrian.dc.html": {
+   "x": 0,
+   "y": 5060,
+   "w": 1920,
+   "h": 1080,
+   "title": "Layar antrian",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Layar-Antrian-Kosong.dc.html": {
+   "x": 2000,
+   "y": 5060,
+   "w": 1920,
+   "h": 1080,
+   "title": "Layar antrian kosong",
+   "page": "tuang"
+  },
+  "Tuang-Login.dc.html": {
+   "x": 0,
+   "y": 6540,
+   "w": 1280,
+   "h": 800,
+   "title": "Masuk PIN",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Buka-Shift.dc.html": {
+   "x": 1360,
+   "y": 6540,
+   "w": 1280,
+   "h": 800,
+   "title": "Buka shift",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Kas.dc.html": {
+   "x": 2720,
+   "y": 6540,
+   "w": 1280,
+   "h": 800,
+   "title": "Kas keluar dan masuk",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Riwayat.dc.html": {
+   "x": 4080,
+   "y": 6540,
+   "w": 1280,
+   "h": 800,
+   "title": "Riwayat",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Batalkan.dc.html": {
+   "x": 5440,
+   "y": 6540,
+   "w": 1280,
+   "h": 800,
+   "title": "Batalkan transaksi",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Tutup-Shift.dc.html": {
+   "x": 6800,
+   "y": 6540,
+   "w": 1280,
+   "h": 800,
+   "title": "Tutup shift",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Laporan.dc.html": {
+   "x": 0,
+   "y": 7740,
+   "w": 1280,
+   "h": 800,
+   "title": "Laporan",
+   "page": "tuang"
+  },
+  "Tuang-Info.dc.html": {
+   "x": 1360,
+   "y": 7740,
+   "w": 1280,
+   "h": 800,
+   "title": "Info dan data",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Riwayat-Kosong.dc.html": {
+   "x": 2720,
+   "y": 7740,
+   "w": 1280,
+   "h": 800,
+   "title": "Riwayat kosong",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-Error-Penuh.dc.html": {
+   "x": 4080,
+   "y": 7740,
+   "w": 1280,
+   "h": 800,
+   "title": "Penyimpanan penuh",
+   "page": "tuang"
+  },
+  "Tuang-Error-Blokir.dc.html": {
+   "x": 5440,
+   "y": 7740,
+   "w": 1280,
+   "h": 800,
+   "title": "Penyimpanan diblokir",
+   "page": "tuang"
+  },
+  "Tuang-HP-Pesanan.dc.html": {
+   "x": 0,
+   "y": 8940,
+   "w": 390,
+   "h": 844,
+   "title": "Pesanan",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Kustom.dc.html": {
+   "x": 470,
+   "y": 8940,
+   "w": 390,
+   "h": 844,
+   "title": "Kustom",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Keranjang.dc.html": {
+   "x": 940,
+   "y": 8940,
+   "w": 390,
+   "h": 844,
+   "title": "Keranjang",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Racik.dc.html": {
+   "x": 1410,
+   "y": 8940,
+   "w": 390,
+   "h": 844,
+   "title": "Racik sendiri",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Bayar.dc.html": {
+   "x": 1880,
+   "y": 8940,
+   "w": 390,
+   "h": 844,
+   "title": "Bayar",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Antrian.dc.html": {
+   "x": 2350,
+   "y": 8940,
+   "w": 390,
+   "h": 844,
+   "title": "Antrian",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Kecil.dc.html": {
+   "x": 2820,
+   "y": 8940,
+   "w": 320,
+   "h": 568,
+   "title": "Pesanan 320",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Kecil-Kustom.dc.html": {
+   "x": 3220,
+   "y": 8940,
+   "w": 320,
+   "h": 568,
+   "title": "Kustom 320",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Kecil-Bayar.dc.html": {
+   "x": 3620,
+   "y": 8940,
+   "w": 320,
+   "h": 568,
+   "title": "Bayar 320",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Login.dc.html": {
+   "x": 0,
+   "y": 10200,
+   "w": 390,
+   "h": 844,
+   "title": "Login",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Buka-Shift.dc.html": {
+   "x": 470,
+   "y": 10200,
+   "w": 390,
+   "h": 844,
+   "title": "Buka shift",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Pesanan-Kosong.dc.html": {
+   "x": 940,
+   "y": 10200,
+   "w": 390,
+   "h": 844,
+   "title": "Pesanan kosong",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Menu.dc.html": {
+   "x": 1410,
+   "y": 10200,
+   "w": 390,
+   "h": 844,
+   "title": "Menu lain",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Bahan-Habis.dc.html": {
+   "x": 1880,
+   "y": 10200,
+   "w": 390,
+   "h": 844,
+   "title": "Tandai bahan habis",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Selesai.dc.html": {
+   "x": 2350,
+   "y": 10200,
+   "w": 390,
+   "h": 844,
+   "title": "Lunas, cetak stiker",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Riwayat.dc.html": {
+   "x": 0,
+   "y": 11460,
+   "w": 390,
+   "h": 844,
+   "title": "Riwayat",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Riwayat-Detail.dc.html": {
+   "x": 470,
+   "y": 11460,
+   "w": 390,
+   "h": 844,
+   "title": "Detail transaksi",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Batalkan.dc.html": {
+   "x": 940,
+   "y": 11460,
+   "w": 390,
+   "h": 844,
+   "title": "Batalkan transaksi",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Kas.dc.html": {
+   "x": 1410,
+   "y": 11460,
+   "w": 390,
+   "h": 844,
+   "title": "Kas masuk dan keluar",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Laporan.dc.html": {
+   "x": 1880,
+   "y": 11460,
+   "w": 390,
+   "h": 1396,
+   "title": "Laporan, halaman penuh",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Info.dc.html": {
+   "x": 2350,
+   "y": 11460,
+   "w": 390,
+   "h": 1500,
+   "title": "Info, halaman penuh",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Tutup-Shift.dc.html": {
+   "x": 2820,
+   "y": 11460,
+   "w": 390,
+   "h": 1312,
+   "title": "Tutup shift, halaman penuh",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Stamp.dc.html": {
+   "x": 0,
+   "y": 13400,
+   "w": 390,
+   "h": 844,
+   "title": "Kartu stamp, 1 gelas gratis",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Stamp-Baru.dc.html": {
+   "x": 470,
+   "y": 13400,
+   "w": 390,
+   "h": 844,
+   "title": "Kartu stamp, nomor baru",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Mangga-Habis.dc.html": {
+   "x": 940,
+   "y": 13400,
+   "w": 390,
+   "h": 844,
+   "title": "Mangga habis di keranjang",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Ganti-Menu.dc.html": {
+   "x": 1410,
+   "y": 13400,
+   "w": 390,
+   "h": 844,
+   "title": "Ganti menu, tunai",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Ganti-Menu-Ojol.dc.html": {
+   "x": 1880,
+   "y": 13400,
+   "w": 390,
+   "h": 844,
+   "title": "Ganti menu, ojol",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Antrian-Kosong.dc.html": {
+   "x": 0,
+   "y": 14660,
+   "w": 390,
+   "h": 844,
+   "title": "Antrian kosong",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Riwayat-Kosong.dc.html": {
+   "x": 470,
+   "y": 14660,
+   "w": 390,
+   "h": 844,
+   "title": "Riwayat kosong",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Laporan-Kosong.dc.html": {
+   "x": 940,
+   "y": 14660,
+   "w": 390,
+   "h": 844,
+   "title": "Laporan kosong",
+   "page": "tuang",
+   "is_interactive": true
+  },
+  "Tuang-HP-Error-Penuh.dc.html": {
+   "x": 1410,
+   "y": 14660,
+   "w": 390,
+   "h": 844,
+   "title": "Penyimpanan penuh",
+   "page": "tuang",
+   "is_interactive": false
+  },
+  "Tuang-HP-Error-Blokir.dc.html": {
+   "x": 1880,
+   "y": 14660,
+   "w": 390,
+   "h": 844,
+   "title": "Penyimpanan diblokir",
+   "page": "tuang",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Tuang-Pesanan.dc.html",
+  "Tuang-Pesanan-Kosong.dc.html",
+  "Tuang-Racik.dc.html",
+  "Tuang-Ojol.dc.html",
+  "Tuang-Stamp.dc.html",
+  "Tuang-Bahan-Habis.dc.html",
+  "Tuang-Mangga-Habis.dc.html",
+  "Tuang-Ganti-Menu.dc.html",
+  "Tuang-Ganti-Menu-Ojol.dc.html",
+  "Tuang-Bayar-Tunai.dc.html",
+  "Tuang-Bayar-QRIS.dc.html",
+  "Tuang-Bayar-Campur.dc.html",
+  "Tuang-Bayar-Ojol.dc.html",
+  "Tuang-Selesai.dc.html",
+  "Tuang-Struk.dc.html",
+  "Tuang-Antrian.dc.html",
+  "Tuang-Panggil.dc.html",
+  "Tuang-Antrian-Putus.dc.html",
+  "Tuang-Antrian-Kosong.dc.html",
+  "Tuang-Layar-Antrian.dc.html",
+  "Tuang-Layar-Antrian-Kosong.dc.html",
+  "Tuang-Login.dc.html",
+  "Tuang-Buka-Shift.dc.html",
+  "Tuang-Kas.dc.html",
+  "Tuang-Riwayat.dc.html",
+  "Tuang-Batalkan.dc.html",
+  "Tuang-Tutup-Shift.dc.html",
+  "Tuang-Laporan.dc.html",
+  "Tuang-Info.dc.html",
+  "Tuang-Riwayat-Kosong.dc.html",
+  "Tuang-Error-Penuh.dc.html",
+  "Tuang-Error-Blokir.dc.html",
+  "Tuang-HP-Pesanan.dc.html",
+  "Tuang-HP-Kustom.dc.html",
+  "Tuang-HP-Keranjang.dc.html",
+  "Tuang-HP-Racik.dc.html",
+  "Tuang-HP-Bayar.dc.html",
+  "Tuang-HP-Antrian.dc.html",
+  "Tuang-HP-Kecil.dc.html",
+  "Tuang-HP-Kecil-Kustom.dc.html",
+  "Tuang-HP-Kecil-Bayar.dc.html",
+  "Tuang-HP-Login.dc.html",
+  "Tuang-HP-Buka-Shift.dc.html",
+  "Tuang-HP-Pesanan-Kosong.dc.html",
+  "Tuang-HP-Menu.dc.html",
+  "Tuang-HP-Bahan-Habis.dc.html",
+  "Tuang-HP-Selesai.dc.html",
+  "Tuang-HP-Riwayat.dc.html",
+  "Tuang-HP-Riwayat-Detail.dc.html",
+  "Tuang-HP-Batalkan.dc.html",
+  "Tuang-HP-Kas.dc.html",
+  "Tuang-HP-Laporan.dc.html",
+  "Tuang-HP-Info.dc.html",
+  "Tuang-HP-Tutup-Shift.dc.html",
+  "Tuang-HP-Stamp.dc.html",
+  "Tuang-HP-Stamp-Baru.dc.html",
+  "Tuang-HP-Mangga-Habis.dc.html",
+  "Tuang-HP-Ganti-Menu.dc.html",
+  "Tuang-HP-Ganti-Menu-Ojol.dc.html",
+  "Tuang-HP-Antrian-Kosong.dc.html",
+  "Tuang-HP-Riwayat-Kosong.dc.html",
+  "Tuang-HP-Laporan-Kosong.dc.html",
+  "Tuang-HP-Error-Penuh.dc.html",
+  "Tuang-HP-Error-Blokir.dc.html"
+ ],
+ "notes": {
+  "tuang0": {
+   "x": 0,
+   "y": 0,
+   "text": "Pesanan",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  },
+  "ket2": {
+   "x": 6800,
+   "y": 260,
+   "w": 520,
+   "size": "l",
+   "fill": "gray",
+   "page": "tuang",
+   "text": "Tekan Play untuk mencoba. Ketuk menu menambah satu gelas, lalu panel di bawah langsung berlaku untuk gelas itu. Abu berarti pilihan bawaan, biru es berarti yang diubah."
+  },
+  "tuang1": {
+   "x": 0,
+   "y": 1200,
+   "text": "Bahan habis",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  },
+  "tuang2": {
+   "x": 0,
+   "y": 2400,
+   "text": "Bayar dan cetak",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  },
+  "tuang3": {
+   "x": 0,
+   "y": 3600,
+   "text": "Antrian racik",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  },
+  "tuang4": {
+   "x": 0,
+   "y": 4800,
+   "text": "Layar pembeli",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  },
+  "ket1": {
+   "x": 4000,
+   "y": 5060,
+   "w": 520,
+   "size": "l",
+   "fill": "gray",
+   "page": "tuang",
+   "text": "Tekan Play lalu klik layar untuk memanggil nomor berikutnya. Gambar blender adalah frame diam pengganti Lottie, juga dipakai saat reduced motion."
+  },
+  "tuang5": {
+   "x": 0,
+   "y": 6280,
+   "text": "Shift, kas, riwayat",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  },
+  "tuang6": {
+   "x": 0,
+   "y": 7480,
+   "text": "Laporan, data, error",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  },
+  "tuang7": {
+   "x": 0,
+   "y": 8680,
+   "text": "HP, pesanan",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  },
+  "tuang8": {
+   "x": 0,
+   "y": 9940,
+   "text": "HP, buka shift sampai lunas",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  },
+  "tuang9": {
+   "x": 0,
+   "y": 11200,
+   "text": "HP, kelola shift",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  },
+  "tuang10": {
+   "x": 0,
+   "y": 13140,
+   "text": "HP, stamp dan ganti menu",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  },
+  "tuang11": {
+   "x": 0,
+   "y": 14400,
+   "text": "HP, kosong dan error",
+   "kind": "title1",
+   "maxW": 4000,
+   "page": "tuang"
+  }
+ },
+ "designSystems": []
+}

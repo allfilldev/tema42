@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tuang HP, penyimpanan penuh</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#00586B;text-decoration:none}a:hover{color:#0E1B20}
+button,input{font-family:inherit;margin:0}button{cursor:pointer}button:disabled{cursor:default}
+input::placeholder{color:#56636A;opacity:1}#catatan::placeholder{color:#C6D0D5}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #00586B;outline-offset:2px}
+@keyframes masuk{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes panggil{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;overflow:hidden;position:relative;display:flex;flex-direction:column;font-family:Gabarito,system-ui,sans-serif;font-weight:500;font-variant-numeric:tabular-nums;color:#0E1B20;background:#FFFFFF">
+<main style="flex:1;padding:24px 20px 20px;display:flex;flex-direction:column"><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px"><svg aria-hidden="true" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#C8341A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"></path></svg><h1 style="margin:0;font-size:34px;line-height:39px;font-weight:900;text-wrap:balance">Penyimpanan browser penuh.</h1><div style="font-size:18px;line-height:26px">Transaksi 024 belum tersimpan. Datanya masih ditahan di layar ini, jangan tutup tab.</div></div><div style="display:flex;flex-direction:column;gap:10px"><button type="button" style="display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border-radius:10px;font-weight:700;white-space:nowrap;padding:0 14px;background:#22E3EA;color:#0E1B20;border:0;height:64px;font-size:20px;font-weight:800">Unduh cadangan dulu</button><button type="button" style="display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;border-radius:10px;font-weight:700;white-space:nowrap;padding:0 14px;background:#FFFFFF;color:#C8341A;border:1.5px solid #C8341A;height:60px;font-size:17px">Hapus data lebih dari 90 hari</button><div style="font-size:16px;line-height:22px;color:#56636A;margin-top:4px">Setelah ada ruang, transaksi disimpan ulang otomatis.</div></div></main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const nf=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.'),rp=n=>(n<0?'\u2212':'')+'Rp'+nf(Math.abs(n));
+const ON='background:#0E1B20;color:#FFFFFF;border:1.5px solid #0E1B20;',OFF='background:#FFFFFF;color:#0E1B20;border:1.5px solid #7D8990;';
+const nav=c=>({shM:!!c.state.m,bukaM:()=>c.setState({m:true}),tutupM:()=>c.setState({m:false})});
+class Component extends DCLogic { renderVals(){ return {}; } }
+</script>
+</body>
+</html>

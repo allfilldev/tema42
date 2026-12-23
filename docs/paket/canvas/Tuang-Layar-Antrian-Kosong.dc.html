@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Layar antrian kosong</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400..900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#00586B;text-decoration:none}a:hover{color:#0E1B20}
+button,input{font-family:inherit;margin:0}button{cursor:pointer}button:disabled{cursor:default}
+input::placeholder{color:#56636A;opacity:1}#catatan::placeholder{color:#C6D0D5}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #00586B;outline-offset:2px}
+@keyframes masuk{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes panggil{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;position:relative;display:flex;flex-direction:column;font-family:Gabarito,system-ui,sans-serif;font-weight:500;font-variant-numeric:tabular-nums;color:#0E1B20;background:#FFFFFF">
+<sc-if value="{{ada}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{klik}}" aria-label="Simulasi panggil nomor berikutnya" style="flex:1;border:0;padding:0;background:transparent;color:inherit;text-align:left;display:grid;grid-template-columns:1240px 1fr"><span style="background:#0E1B20;color:#FFFFFF;padding:64px 80px;box-sizing:border-box;display:flex;flex-direction:column;height:1080px"><span style="font-size:60px;line-height:70px;font-weight:700">Silakan ambil</span><span style="display:block;{{st}}"><span style="display:block;font-size:560px;line-height:540px;font-weight:900;color:#22E3EA;margin-left:-18px">{{no}}</span><span style="display:block;font-size:96px;line-height:116px;font-weight:800;width:1080px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{nm}}</span></span><span style="flex:1"></span><span style="display:flex;gap:72px;border-top:2px solid #33444B;padding-top:32px"><sc-for list="{{siap}}" as="s" hint-placeholder-count="2"><span style="font-size:168px;line-height:160px;font-weight:900">{{s.n}}</span></sc-for></span></span><span style="padding:64px 72px;box-sizing:border-box;display:flex;flex-direction:column;gap:36px;height:1080px"><span style="font-size:60px;line-height:70px;font-weight:700">Sedang diracik</span><sc-for list="{{racik}}" as="r" hint-placeholder-count="3"><span style="font-size:200px;line-height:196px;font-weight:900">{{r.n}}</span></sc-for><span style="flex:1"></span><span style="font-size:36px;line-height:44px;color:#56636A">Tuang Juice Bar</span></span></button></sc-if><sc-if value="{{kosong}}" hint-placeholder-val="{{false}}"><main style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px"><div><svg aria-hidden="true" width="300" height="400" viewBox="0 0 120 160" style="display:block"><path d="M28 24H92L84 104H36Z" fill="#E6EAED"></path><path d="M31.5 52Q46 46 60 52T88.6 52L83.4 101H36.6Z" fill="#FFA91F"></path><path d="M44 74Q60 62 76 74Q60 86 44 74Z" fill="#FFFFFF" fill-opacity=".45"></path><path d="M91 36H102Q108 36 107 44L103 74Q102 82 94 82H87" fill="none" stroke="#C5CDD2" stroke-width="7" stroke-linecap="round"></path><rect x="24" y="16" width="72" height="9" rx="4.5" fill="#0E1B20"></rect><rect x="50" y="7" width="20" height="10" rx="4" fill="#0E1B20"></rect><path d="M34 106H86L94 146Q94 152 88 152H32Q26 152 26 146Z" fill="#0E1B20"></path><circle cx="60" cy="130" r="9" fill="#22E3EA"></circle></svg></div><h1 style="margin:0;font-size:104px;line-height:112px;font-weight:900;text-align:center">Belum ada antrian.</h1><div style="font-size:52px;line-height:60px">Pesan dulu, yuk. Blendernya sudah siap.</div></main></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+
+const INIT={kosong:true};
+class Component extends DCLogic {
+ constructor(p){super(p);this.state=Object.assign({now:{no:'018',nm:'Dinda'},siap:['020','017'],racik:['019','022','021'],out:false},INIT);}
+ componentWillUnmount(){clearTimeout(this.t);}
+ next(){const s=this.state;if(s.out||!s.racik.length)return;this.setState({out:true});this.t=setTimeout(()=>{const N={'019':'Bima','022':'Tono','021':'Ojol A 4821'};this.setState({out:false,now:{no:s.racik[0],nm:N[s.racik[0]]},siap:[s.now.no].concat(s.siap),racik:s.racik.slice(1)});},120);}
+ renderVals(){const s=this.state;return {ada:!s.kosong,kosong:!!s.kosong,no:s.now.no,nm:s.now.nm,siap:s.siap.slice(0,4).map(n=>({n:n})),racik:s.racik.map(n=>({n:n})),klik:()=>this.next(),st:s.out?'opacity:0;transform:scale(1.03);transition:opacity 120ms ease-out,transform 120ms ease-out;':'animation:panggil 200ms ease-out;'};}
+}
+</script>
+</body>
+</html>
