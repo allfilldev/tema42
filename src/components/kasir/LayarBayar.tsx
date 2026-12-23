@@ -1,8 +1,8 @@
 'use client'
+import { usaha } from '@/lib/katalog'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { usaha } from '@/content/usaha'
 import { selesaikanPesanan } from '@/lib/aksi'
 import { simpanTertahan } from '@/lib/penyimpanan'
 import { bagianTunai, diterima, kembalian as hitungKembalian, kurang as hitungKurang, qrisCampurValid } from '@/lib/bayar'
@@ -183,7 +183,7 @@ function TombolUang({ b, besar, onLain }: { b: B; besar: boolean; onLain?: () =>
           Nominal lain
         </button>
       )}
-      {usaha.uangCepat.map((n) => (
+      {usaha().uangCepat.map((n) => (
         <button key={n} type="button" onClick={() => b.setUang((u) => [...u, n])} className={k}>
           {angka(n)}
         </button>

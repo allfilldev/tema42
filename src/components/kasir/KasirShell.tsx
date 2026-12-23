@@ -1,14 +1,16 @@
 'use client'
+import { usaha } from '@/lib/katalog'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, type ReactNode } from 'react'
 import { bacaDraft, simpanDraft } from '@/lib/aksi'
-import { kunciLayar, terkunci } from '@/lib/kunci'
-import { usaha } from '@/content/usaha'
-import { usePengaturan, useShiftTerbuka, useTablet } from '@/lib/hooks'
+import { kunciLayar } from '@/lib/kunci'
+import { bolehBuka } from '@/content/akses'
+import { useAkunMasuk, usePengaturan, useShiftTerbuka, useTablet } from '@/lib/hooks'
 import { draftDari, useKeranjang } from '@/store/keranjang'
 import { useUi } from '@/store/ui'
 import { Toast } from '@/components/ui/Toast'
 import { NavAtas } from './NavAtas'
+import { NavOwner } from '@/components/owner/NavOwner'
 import { SheetMenuHP } from './NavHP'
 import { DialogBahanHabis } from './DialogBahanHabis'
 import { PanggilBesar } from '@/components/antrian/PanggilBesar'
@@ -65,7 +67,7 @@ function useKunciOtomatis(nyala: boolean) {
       t = setTimeout(() => {
         kunciLayar()
         router.replace('/')
-      }, usaha.kunciOtomatisMenit * 60_000)
+      }, usaha().kunciOtomatisMenit * 60_000)
     }
     ulang()
     const ev = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const
@@ -77,39 +79,55 @@ function useKunciOtomatis(nyala: boolean) {
   }, [nyala, jeda, router])
 }
 
-export function KasirShell({ children }: { children: ReactNode }) {
+/**
+ * Kerangka semua halaman setelah Login: penjaga rute (PRD 4.4 + role), nav, dialog global, kunci otomatis.
+ * `panel` 'owner' dipakai /owner: tanpa syarat shift, nav owner.
+ */
+export function KasirShell({ children, panel = 'kasir' }: { children: ReactNode; panel?: 'kasir' | 'owner' }) {
   const router = useRouter()
   const path = usePathname()
   const tablet = useTablet()
   const shift = useShiftTerbuka()
+  const akun = useAkunMasuk()
   const pengaturan = usePengaturan()
-  const kunci = tablet !== null && terkunci()
 
-  // Penjaga rute (PRD 4.4): tujuan dihitung saat render, effect hanya mengarahkan.
+  // Penjaga rute (PRD 4.4 dan role): tujuan dihitung saat render, effect hanya mengarahkan.
   let tujuan: string | null = null
-  if (kunci) tujuan = '/'
-  else if (shift !== 'memuat') {
-    if (!shift && !TANPA_SHIFT.includes(path)) tujuan = '/kasir/buka-shift'
-    else if (shift && path === '/kasir/buka-shift') tujuan = '/kasir'
+  let ditolak = false
+  if (tablet !== null) {
+    if (akun === null) tujuan = '/'
+    else if (akun !== 'memuat' && shift !== 'memuat') {
+      if (!bolehBuka(path, akun.role)) {
+        tujuan = '/kasir'
+        ditolak = true
+      } else if (panel === 'kasir') {
+        if (!shift && !TANPA_SHIFT.includes(path)) tujuan = '/kasir/buka-shift'
+        else if (shift && path === '/kasir/buka-shift') tujuan = '/kasir'
+      }
+    }
   }
-  const boleh = tablet !== null && shift !== 'memuat' && !tujuan
+  const boleh = tablet !== null && akun !== null && akun !== 'memuat' && shift !== 'memuat' && !tujuan
 
   useEffect(() => {
-    if (tujuan) router.replace(tujuan)
-  }, [tujuan, router])
+    if (!tujuan) return
+    // Akun dinonaktifkan atau sesi tidak valid: kunci layar.
+    if (tujuan === '/') kunciLayar()
+    if (ditolak) useUi.getState().tampilkanToast('Halaman ini khusus owner.')
+    router.replace(tujuan)
+  }, [tujuan, ditolak, router])
 
   useSinkronDraft(boleh && !!shift)
   useSaluranKasir(boleh && shift ? shift.id : undefined)
   useKunciOtomatis(boleh && pengaturan.kunciOtomatis)
 
   if (!boleh) return null
-  const nav = tablet && !TANPA_NAV.includes(path)
+  const nav = tablet && (panel === 'owner' || !TANPA_NAV.includes(path))
 
   return (
     <div className="flex h-full">
       {/* Mengisi seluruh layar: tablet 1280 × 800 sama dengan canvas, desktop ikut melebar. */}
       <div className="relative flex h-full w-full flex-col">
-        {nav && <NavAtas shift={shift} />}
+        {nav && (panel === 'owner' ? <NavOwner akun={akun} /> : <NavAtas shift={shift} akun={akun} />)}
         <div className="flex min-h-0 flex-1 flex-col">{children}</div>
       </div>
       <SheetMenuHP />

@@ -1,9 +1,10 @@
 'use client'
+import { namaBahan } from '@/lib/katalog'
+import type { BahanId } from '@/lib/tipe'
 import { useShallow } from 'zustand/react/shallow'
-import { namaBahan, type BahanId } from '@/content/menu'
 import { dibayar, harga, kanalById, total as hitungTotal } from '@/lib/harga'
 import { judulGelas, ringkasKustom } from '@/lib/gelas'
-import { stop } from '@/lib/bahan'
+import { masalahGelas, stop } from '@/lib/bahan'
 import { rp } from '@/lib/format'
 import { useBahanHabis } from '@/lib/hooks'
 import { useKeranjang, namaGelas } from '@/store/keranjang'
@@ -18,6 +19,8 @@ export interface InfoGelas {
   harga: number
   dibayar: number
   habis?: BahanId
+  /** "Mangga habis" atau "Menu tidak dijual lagi": menahan Bayar */
+  masalah?: string
 }
 
 /** Nilai turunan keranjang dan aksi dengan toast, dipakai tablet dan HP. */
@@ -38,10 +41,11 @@ export function usePesanan() {
     harga: harga(g, kanal),
     dibayar: dibayar(g, kanal),
     habis: stop(g, habis)[0],
+    masalah: masalahGelas(g, habis),
   }))
   const aktif = info[k.aktif]
   const total = hitungTotal(k.gelas, kanal)
-  const blok = info.some((x) => x.habis)
+  const blok = info.some((x) => x.masalah)
   const ojol = k.kanalId !== 'ambil'
   const perluNomor = ojol && !k.nomorAplikasi.trim()
 
@@ -60,7 +64,7 @@ export function usePesanan() {
   /** Teks tombol Bayar saat nonaktif, atau null bila bisa bayar. */
   const alasanTakBisa = !k.gelas.length ? 'Bayar' : blok ? 'Ganti gelas yang habis' : perluNomor ? 'Isi nomor aplikasi' : null
 
-  const teksHabis = (b: BahanId | undefined) => (b ? `${namaBahan[b]} habis` : '')
+  const teksHabis = (b: BahanId | undefined) => (b ? `${namaBahan(b)} habis` : '')
 
   return { ...k, iAktif: k.aktif, kanal, info, aktif, total, blok, ojol, habis, alasanTakBisa, hapus, setKanal, teksHabis, aksi }
 }

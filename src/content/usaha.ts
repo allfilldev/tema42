@@ -2,8 +2,6 @@
 export const usaha = {
   nama: 'Braga Juice',
   alamat: 'Jl. Contoh No. 8, Semarang',
-  kasir: ['Wulan', 'Pemilik'],
-  pin: '1234',
   modal: { bawaan: 200_000, pilihan: [100_000, 200_000, 300_000] },
   uangCepat: [10_000, 20_000, 50_000, 100_000],
   pecahan: [100_000, 50_000, 20_000, 10_000, 5_000, 2_000, 1_000],

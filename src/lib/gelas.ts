@@ -1,6 +1,6 @@
 /** Nama, ringkasan kustom, dan bahan gelas (PRD 2.5: nama, kus, bahan). */
-import { CATATAN, menuBySlug, namaBahan, namaPanjang, TOPPING, type BahanId } from '@/content/menu'
-import type { Kanal } from '@/content/usaha'
+import { cariCatatan, cariMenu, cariTopping, namaBahan, namaPanjang, type Kanal } from '@/lib/katalog'
+import type { BahanId } from '@/lib/tipe'
 import { adalahTambahan, dasar, dibayar, harga, kanalById } from './harga'
 import type { Gelas, GelasDraf } from './tipe'
 
@@ -11,8 +11,8 @@ export function gelasBaru(id: string, menu: string, buah?: BahanId[]): GelasDraf
 
 /** "Jus Mangga", "Stroberi Pisang", "Racik Mangga + Stroberi". Tanpa ukuran. */
 export function namaGelas(g: Pick<GelasDraf, 'menu' | 'buah'>): string {
-  if (g.menu === 'racik') return 'Racik ' + (g.buah ?? []).map((b) => namaBahan[b]).join(' + ')
-  const m = menuBySlug.get(g.menu)
+  if (g.menu === 'racik') return 'Racik ' + (g.buah ?? []).map((b) => namaBahan(b)).join(' + ')
+  const m = cariMenu(g.menu)
   return m ? namaPanjang(m) : g.menu
 }
 
@@ -30,16 +30,16 @@ export function ringkasKustom(g: Pick<GelasDraf, 'menu' | 'gula' | 'es' | 'toppi
   if (adalahTambahan(g)) return ''
   const gula = { normal: '', sedikit: 'gula sedikit', tanpa: 'tanpa gula' }[g.gula]
   const es = { normal: '', sedikit: 'es sedikit', tanpa: 'tanpa es' }[g.es]
-  const top = g.topping.map((id) => '+ ' + (TOPPING.find((t) => t.id === id)?.nama ?? id).toLowerCase())
-  const cat = g.catatan.map((id) => (CATATAN.find((c) => c.id === id)?.nama ?? id).toLowerCase())
+  const top = g.topping.map((id) => '+ ' + (cariTopping(id)?.nama ?? id).toLowerCase())
+  const cat = g.catatan.map((id) => (cariCatatan(id)?.nama ?? id).toLowerCase())
   return [gula, es, ...top, ...cat].filter(Boolean).join(', ')
 }
 
 /** Bahan yang dipakai gelas, termasuk topping yang punya bahan (Yogurt). */
 export function bahanGelas(g: Pick<GelasDraf, 'menu' | 'buah' | 'topping'>): BahanId[] {
-  const dasarBahan: BahanId[] = g.menu === 'racik' ? [...(g.buah ?? [])] : [...(menuBySlug.get(g.menu)?.bahan ?? [])]
+  const dasarBahan: BahanId[] = g.menu === 'racik' ? [...(g.buah ?? [])] : [...(cariMenu(g.menu)?.bahan ?? [])]
   for (const id of g.topping) {
-    const b = TOPPING.find((t) => t.id === id)?.bahan
+    const b = cariTopping(id)?.bahan
     if (b && !dasarBahan.includes(b)) dasarBahan.push(b)
   }
   return dasarBahan

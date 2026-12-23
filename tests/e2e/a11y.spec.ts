@@ -1,7 +1,7 @@
 /** Aksesibilitas (PRD 10, 14.14): axe-core, aturan yang sama dengan audit aksesibilitas Lighthouse. */
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
-import { expect, masuk, test, ubin } from './bantu'
+import { expect, masuk, PIN_OWNER, test, ubin } from './bantu'
 
 async function periksa(page: Page, nama: string) {
   const hasil = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
@@ -11,18 +11,21 @@ async function periksa(page: Page, nama: string) {
   expect(berat, nama).toEqual([])
 }
 
-const HALAMAN = ['/kasir', '/kasir/antrian', '/kasir/riwayat', '/kasir/kas', '/kasir/tutup-shift', '/kasir/laporan', '/kasir/info']
+const HALAMAN = ['/kasir', '/kasir/antrian', '/kasir/riwayat', '/kasir/kas', '/kasir/tutup-shift', '/kasir/laporan', '/kasir/info', '/owner', '/owner/menu', '/owner/menu?menu=jus-mangga', '/owner/pilihan', '/owner/bahan', '/owner/bahan?bahan=mangga', '/owner/usaha', '/owner/akun', '/owner/data']
 
 for (const [label, viewport] of [
   ['tablet', { width: 1280, height: 800 }],
   ['HP', { width: 390, height: 844 }],
 ] as const) {
   test(`axe ${label}: login, semua halaman kasir, bayar, selesai, dan dialog`, async ({ page }) => {
+    // Tanpa animasi: kontras diukur pada keadaan akhir, bukan di tengah animasi masuk (PRD 10).
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize(viewport)
     await page.goto('/')
     await expect(page.getByText('Masukkan PIN')).toBeVisible()
     await periksa(page, '/')
-    await masuk(page)
+    // Owner membuka semua halaman, termasuk Laporan dan panel owner.
+    await masuk(page, { pin: PIN_OWNER })
     for (const h of HALAMAN) {
       await page.goto(h)
       await expect(page.locator('main, [role=main]').first()).toBeVisible()
@@ -52,6 +55,7 @@ for (const [label, viewport] of [
 }
 
 test('axe /antrian layar pembeli', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await masuk(page)
   await page.goto('/antrian')
   await periksa(page, '/antrian sebelum Mulai')

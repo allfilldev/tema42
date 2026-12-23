@@ -1,8 +1,8 @@
 'use client'
+import { usaha } from '@/lib/katalog'
 import { useLiveQuery } from 'dexie-react-hooks'
 import Link from 'next/link'
 import { useState } from 'react'
-import { usaha } from '@/content/usaha'
 import { db } from '@/lib/db'
 import { catatKas } from '@/lib/aksi'
 import { ketikNominal } from '@/lib/keypad'
@@ -86,7 +86,7 @@ export function LayarKas() {
   )
   const chips = (
     <div role="group" aria-label="Keterangan" className="grid shrink-0 grid-cols-2 gap-2">
-      {usaha.chipKas.map((c) => (
+      {usaha().chipKas.map((c) => (
         <button
           key={c}
           type="button"

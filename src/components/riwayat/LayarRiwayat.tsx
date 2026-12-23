@@ -1,8 +1,8 @@
 'use client'
+import { usaha } from '@/lib/katalog'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
-import { usaha } from '@/content/usaha'
 import { db } from '@/lib/db'
 import { bacaMeta, batalkanKas, catatPengembalian } from '@/lib/aksi'
 import { kembaliGanti, penjualan } from '@/lib/laporan'
@@ -12,7 +12,7 @@ import { angka, nomor as fmtNomor, ribuan, rp } from '@/lib/format'
 import { formatJam, formatTanggal, formatTanggalPendek } from '@/lib/waktu'
 import { cetakStruk } from '@/lib/cetak'
 import { DialogCetakStiker } from '@/components/cetak/DialogCetakStiker'
-import { useSekarang, useShiftTerbuka, useTablet } from '@/lib/hooks'
+import { useAkunMasuk, useSekarang, useShiftTerbuka, useTablet } from '@/lib/hooks'
 import { cx } from '@/lib/cx'
 import { toastGagal } from '@/store/ui'
 import { Ikon } from '@/components/Ikon'
@@ -252,15 +252,17 @@ function DialogCatatKembali({ t, p, tablet, onTutup }: { t: Transaksi; p: Pengem
 /** Pita pengingat cadangan bila belum dicadangkan lebih dari 7 hari (PRD 5.13). */
 function PitaCadangan({ tablet }: { tablet: boolean }) {
   const kini = useSekarang(60_000)
+  const akun = useAkunMasuk()
   const terakhir = useLiveQuery(() => bacaMeta<number>('terakhirCadang'), [], null as never) as number | undefined | null
-  if (terakhir === null) return null
+  // Cadangan khusus owner, jadi pengingatnya juga hanya untuk owner.
+  if (terakhir === null || !akun || akun === 'memuat' || akun.role !== 'owner') return null
   const hari = terakhir ? Math.floor((kini - terakhir) / HARI) : undefined
-  if (hari !== undefined && hari <= usaha.ingatkanCadanganHari) return null
+  if (hari !== undefined && hari <= usaha().ingatkanCadanganHari) return null
   return (
     <Pita
       className={tablet ? '' : 'px-3 text-base'}
       aksi={
-        <TautanTombol href="/kasir/info" className={tablet ? '' : 'px-3.5'}>
+        <TautanTombol href="/owner/data" className={tablet ? '' : 'px-3.5'}>
           Cadangkan
         </TautanTombol>
       }

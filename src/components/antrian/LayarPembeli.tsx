@@ -1,8 +1,7 @@
 'use client'
+import { usaha } from '@/lib/katalog'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
-import { usaha } from '@/content/usaha'
-import { warnaBahan } from '@/content/menu'
 import { db } from '@/lib/db'
 import { labelPesanan } from '@/lib/label'
 import { nomor as fmtNomor } from '@/lib/format'
@@ -61,7 +60,7 @@ function Blender() {
   return (
     <svg aria-hidden="true" width="300" height="400" viewBox="0 0 120 160" className="block">
       <path d="M28 24H92L84 104H36Z" className="fill-gelas" />
-      <path d="M31.5 52Q46 46 60 52T88.6 52L83.4 101H36.6Z" style={{ fill: warnaBahan.mangga }} />
+      <path d="M31.5 52Q46 46 60 52T88.6 52L83.4 101H36.6Z" style={{ fill: '#FFA91F' }} />
       <path d="M44 74Q60 62 76 74Q60 86 44 74Z" className="fill-white" fillOpacity=".45" />
       <path d="M91 36H102Q108 36 107 44L103 74Q102 82 94 82H87" fill="none" className="stroke-gelas-tutup" strokeWidth="7" strokeLinecap="round" />
       <rect x="24" y="16" width="72" height="9" rx="4.5" className="fill-tinta" />
@@ -226,7 +225,7 @@ export function LayarPembeli() {
                 </span>
               ))}
               <span className="flex-1" />
-              <span className="text-4xl leading-11 text-teks-kedua">{usaha.nama}</span>
+              <span className="text-4xl leading-11 text-teks-kedua">{usaha().nama}</span>
             </section>
           </div>
         )}

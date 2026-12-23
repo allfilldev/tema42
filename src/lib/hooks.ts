@@ -4,7 +4,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { db } from './db'
 import { bacaPengaturan, PENGATURAN_BAWAAN, type Pengaturan } from './aksi/meta'
-import type { BahanId, Shift } from './tipe'
+import { EVENT_SESI, sesi, type Sesi } from './kunci'
+import type { Akun, BahanId, Shift } from './tipe'
 
 export const MEMUAT = 'memuat' as const
 
@@ -57,4 +58,25 @@ export function useSekarang(ms = 1000): number {
     return () => clearInterval(i)
   }, [ms])
   return t
+}
+
+/** Sesi akun di tab ini; null bila terkunci. undefined sebelum terpasang di klien. */
+export function useSesi(): Sesi | null | undefined {
+  return useSyncExternalStore(
+    (cb) => {
+      window.addEventListener(EVENT_SESI, cb)
+      return () => window.removeEventListener(EVENT_SESI, cb)
+    },
+    () => sesi(),
+    () => undefined,
+  )
+}
+
+/** Akun yang sedang masuk, dibaca dari database (role dan status aktif terkini). */
+export function useAkunMasuk(): Akun | null | typeof MEMUAT {
+  const s = useSesi()
+  const akun = useLiveQuery(async () => (s ? ((await db().akun.get(s.akunId)) ?? null) : null), [s?.akunId], MEMUAT as never) as Akun | null | typeof MEMUAT
+  if (s === undefined) return MEMUAT
+  if (!s) return null
+  return akun === MEMUAT ? MEMUAT : akun && akun.aktif ? akun : null
 }

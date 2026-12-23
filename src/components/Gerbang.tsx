@@ -8,6 +8,7 @@ import { Tombol } from './ui/Tombol'
 import { Pita } from './ui/Pita'
 import { AreaCetak } from './cetak/AreaCetak'
 import { LayarPenuh } from './LayarPenuh'
+import { KatalogProvider } from './KatalogProvider'
 
 /**
  * Cek penyimpanan saat aplikasi dibuka (PRD 5.16). Bila diblokir: layar diblokir dengan
@@ -73,7 +74,7 @@ export function Gerbang({ children }: { children: ReactNode }) {
     <div className="flex h-dvh flex-col">
       {status === 'tanpaSimpan' && <Pita jenis="batal" className="shrink-0">{teks.tanpaSimpan}</Pita>}
       <div id="isi" className="min-h-0 flex-1 overflow-y-auto">
-        {children}
+        <KatalogProvider>{children}</KatalogProvider>
       </div>
       <AreaCetak />
       <LayarPenuh />

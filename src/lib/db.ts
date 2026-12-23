@@ -1,6 +1,6 @@
 /** Skema Dexie (PRD 7.3). Instance bisa diganti ke fake-indexeddb untuk mode tanpa simpan dan uji. */
 import Dexie, { type EntityTable } from 'dexie'
-import type { BahanHabis, KartuStamp, Kas, Meta, Shift, Transaksi } from './tipe'
+import type { Akun, BahanHabis, Foto, KartuStamp, Kas, Meta, Shift, Transaksi } from './tipe'
 
 export type BragaDB = Dexie & {
   shift: EntityTable<Shift, 'id'>
@@ -9,10 +9,13 @@ export type BragaDB = Dexie & {
   stamp: EntityTable<KartuStamp, 'hp'>
   bahanHabis: EntityTable<BahanHabis, 'bahan'>
   meta: EntityTable<Meta, 'kunci'>
+  akun: EntityTable<Akun, 'id'>
+  foto: EntityTable<Foto, 'id'>
 }
 
 export const NAMA_DB = 'braga-juice'
-export const VERSI_DATA = 1
+/** Versi format file cadangan (bukan versi skema Dexie). 2 = ikut akun, katalog, dan foto. */
+export const VERSI_DATA = 2
 
 export function buatDb(opsi?: ConstructorParameters<typeof Dexie>[1]): BragaDB {
   const d = new Dexie(NAMA_DB, opsi) as BragaDB
@@ -25,6 +28,10 @@ export function buatDb(opsi?: ConstructorParameters<typeof Dexie>[1]): BragaDB {
     bahanHabis: '&bahan',
     meta: '&kunci', // dibuka, pengaturan, draft, terakhirCadang
   })
+  // v2: akun dengan role kasir/owner. Data v1 tetap utuh; akun bawaan diisi oleh pastikanAkun().
+  d.version(2).stores({ akun: '&id' })
+  // v3: foto unggahan owner untuk menu dan bahan.
+  d.version(3).stores({ foto: '&id' })
   return d
 }
 

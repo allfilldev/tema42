@@ -1,8 +1,12 @@
-/** File cadangan JSON (PRD 7.4): unduh, validasi, ringkasan, pulihkan dalam satu transaksi. */
+/**
+ * File cadangan JSON (PRD 7.4): unduh, validasi, ringkasan, pulihkan dalam satu transaksi.
+ * Versi 2 (Milestone 4) ikut menyimpan akun, katalog (di meta), dan foto unggahan. Versi 1 tetap bisa dipulihkan.
+ */
 import { z } from 'zod'
 import { db, TABEL, VERSI_DATA } from './db'
 import { tanggalJakarta } from './waktu'
-import type { BahanHabis, KartuStamp, Kas, Meta, Shift, Transaksi } from './tipe'
+import { bacaKatalog } from './katalog'
+import type { Akun, BahanHabis, KartuStamp, Kas, Meta, Shift, Transaksi } from './tipe'
 
 const zInt = z.number().int()
 const zTanggal = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -99,6 +103,9 @@ const zStamp = z.object({ hp: z.string(), nama: z.string(), saldo: zInt, dibuatP
 const zBahanHabis = z.object({ bahan: z.string(), sejak: z.number() })
 const zMeta = z.object({ kunci: z.string(), nilai: z.unknown() })
 
+const zAkun = z.object({ id: z.string(), nama: z.string().min(1), role: z.enum(['kasir', 'owner']), pinHash: z.string().regex(/^[0-9a-f]{64}$/), garam: z.string(), aktif: z.boolean(), dibuatPada: z.number() })
+const zFoto = z.object({ id: z.string(), data: z.string().startsWith('data:image/'), tipe: z.string(), dibuatPada: z.number() })
+
 const zData = z.object({
   shift: z.array(zShift),
   transaksi: z.array(zTransaksi),
@@ -106,7 +113,18 @@ const zData = z.object({
   stamp: z.array(zStamp),
   bahanHabis: z.array(zBahanHabis),
   meta: z.array(zMeta),
+  // versi 2
+  akun: z.array(zAkun).optional(),
+  foto: z.array(zFoto).optional(),
 })
+
+/** Foto di file cadangan: data URL base64. */
+export interface FotoCadangan {
+  id: string
+  data: string
+  tipe: string
+  dibuatPada: number
+}
 
 export interface FileCadangan {
   aplikasi: 'braga-juice'
@@ -119,8 +137,30 @@ export interface FileCadangan {
     stamp: KartuStamp[]
     bahanHabis: BahanHabis[]
     meta: Meta[]
+    /** versi 2; tidak ada di versi 1 */
+    akun?: Akun[]
+    foto?: FotoCadangan[]
   }
 }
+
+async function keDataUrl(b: Blob): Promise<string> {
+  const buf = new Uint8Array(await b.arrayBuffer())
+  let s = ''
+  for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000))
+  return `data:${b.type || 'image/webp'};base64,${btoa(s)}`
+}
+
+function dariDataUrl(url: string): Blob {
+  const [kepala, isi = ''] = url.split(',')
+  const tipe = /^data:([^;]+)/.exec(kepala)?.[1] ?? 'image/webp'
+  const bin = atob(isi)
+  const arr = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i)
+  return new Blob([arr], { type: tipe })
+}
+
+/** Tabel yang ikut cadangan dan pulihkan. */
+const TABEL_CADANGAN = [...TABEL, 'akun', 'foto'] as const
 
 /** Meta yang hanya berlaku di perangkat ini dan tidak ikut dicadangkan/dipulihkan. */
 const META_LOKAL = new Set(['draft', '__uji'])
@@ -133,9 +173,10 @@ function isoJakarta(epoch: number) {
 
 export async function buatCadangan(sekarang = Date.now()): Promise<FileCadangan> {
   const d = db()
-  const [shift, transaksi, kas, stamp, bahanHabis, meta] = await d.transaction('r', TABEL.map((n) => d[n]), () =>
-    Promise.all([d.shift.toArray(), d.transaksi.toArray(), d.kas.toArray(), d.stamp.toArray(), d.bahanHabis.toArray(), d.meta.toArray()]),
+  const [shift, transaksi, kas, stamp, bahanHabis, meta, akun, foto] = await d.transaction('r', TABEL_CADANGAN.map((n) => d[n]), () =>
+    Promise.all([d.shift.toArray(), d.transaksi.toArray(), d.kas.toArray(), d.stamp.toArray(), d.bahanHabis.toArray(), d.meta.toArray(), d.akun.toArray(), d.foto.toArray()]),
   )
+  const fotoFile = await Promise.all(foto.map(async (f) => ({ id: f.id, data: await keDataUrl(f.blob), tipe: f.tipe, dibuatPada: f.dibuatPada })))
   return {
     aplikasi: 'braga-juice',
     versi: VERSI_DATA,
@@ -148,6 +189,8 @@ export async function buatCadangan(sekarang = Date.now()): Promise<FileCadangan>
       bahanHabis,
       // Waktu cadangan di dalam file = waktu file ini dibuat, supaya setelah dipulihkan pengingatnya benar.
       meta: [...meta.filter((m) => !META_LOKAL.has(m.kunci) && m.kunci !== 'terakhirCadang'), { kunci: 'terakhirCadang', nilai: sekarang }],
+      akun,
+      foto: fotoFile,
     },
   }
 }
@@ -167,7 +210,7 @@ export function bacaCadangan(teks: string): FileCadangan {
   try {
     json = JSON.parse(teks)
   } catch {
-    throw new CadanganTidakValid('File ini bukan file cadangan Braga Juice. Pilih file .json yang diunduh dari Info.')
+    throw new CadanganTidakValid('File ini bukan file cadangan Braga Juice. Pilih file .json yang diunduh dari halaman Data di panel owner.')
   }
   const kepala = z.object({ aplikasi: z.unknown(), versi: z.unknown() }).safeParse(json)
   if (!kepala.success || kepala.data.aplikasi !== 'braga-juice') throw new CadanganTidakValid('File ini bukan cadangan Braga Juice. Pilih file braga-juice-cadangan-….json.')
@@ -175,6 +218,8 @@ export function bacaCadangan(teks: string): FileCadangan {
   if (typeof versi !== 'number' || !Number.isInteger(versi)) throw new CadanganTidakValid('Versi file cadangan tidak dikenali.')
   if (versi > VERSI_DATA) throw new CadanganTidakValid(`File ini dibuat oleh versi Braga Juice yang lebih baru (versi ${versi}). Perbarui aplikasi dulu.`)
   const hasil = z.object({ aplikasi: z.literal('braga-juice'), versi: zInt, dibuat: z.string(), data: zData }).safeParse(json)
+  if (hasil.success && hasil.data.data.akun?.length && !hasil.data.data.akun.some((a) => a.aktif && a.role === 'owner'))
+    throw new CadanganTidakValid('File cadangan ini tidak punya akun owner aktif. Data di perangkat ini tidak diubah.')
   if (!hasil.success) {
     const [, tabel, baris] = hasil.error.issues[0]?.path ?? []
     const letak = typeof tabel === 'string' ? `bagian ${tabel}${typeof baris === 'number' ? `, baris ke-${baris + 1}` : ''}` : 'kepala file'
@@ -189,6 +234,10 @@ export interface RingkasanCadangan {
   shift: number
   kas: number
   stamp: number
+  /** undefined untuk file versi 1 (akun di perangkat ini dipertahankan) */
+  akun?: number
+  menu: number
+  foto: number
   dari?: string
   sampai?: string
 }
@@ -201,17 +250,31 @@ export function ringkasCadangan(f: FileCadangan): RingkasanCadangan {
     shift: f.data.shift.length,
     kas: f.data.kas.length,
     stamp: f.data.stamp.length,
+    akun: f.data.akun?.length || undefined,
+    menu: bacaKatalog(f.data.meta.find((m) => m.kunci === 'katalog')?.nilai).menu.filter((m) => m.aktif).length,
+    foto: f.data.foto?.length ?? 0,
     dari: tgl[0],
     sampai: tgl[tgl.length - 1],
   }
 }
 
-/** Ganti semua data di perangkat ini dalam satu transaksi Dexie. Draft keranjang ikut dikosongkan. */
+/**
+ * Ganti semua data di perangkat ini dalam satu transaksi Dexie. Draft keranjang ikut dikosongkan.
+ * File versi 1 tidak punya akun: akun di perangkat ini dipertahankan. Katalog ikut file (versi 1 = bawaan).
+ */
 export async function pulihkan(f: FileCadangan): Promise<void> {
   const d = db()
-  await d.transaction('rw', TABEL.map((n) => d[n]), async () => {
+  const foto = (f.data.foto ?? []).map((x) => ({ id: x.id, blob: dariDataUrl(x.data), tipe: x.tipe, dibuatPada: x.dibuatPada }))
+  await d.transaction('rw', TABEL_CADANGAN.map((n) => d[n]), async () => {
     const dibuka = await d.meta.get('dibuka')
     await Promise.all(TABEL.map((n) => d[n].clear()))
+    await d.foto.clear()
+    await d.foto.bulkAdd(foto)
+    // Daftar akun kosong diperlakukan seperti file versi 1: akun di perangkat ini dipertahankan.
+    if (f.data.akun?.length) {
+      await d.akun.clear()
+      await d.akun.bulkAdd(f.data.akun)
+    }
     await d.shift.bulkAdd(f.data.shift)
     await d.transaksi.bulkAdd(f.data.transaksi)
     await d.kas.bulkAdd(f.data.kas)

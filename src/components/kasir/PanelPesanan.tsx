@@ -1,5 +1,5 @@
 'use client'
-import { daftarKanal } from '@/content/usaha'
+import { cariKanal, daftarKanal, usaha } from '@/lib/katalog'
 import { nomor as fmtNomor, rp } from '@/lib/format'
 import { cx } from '@/lib/cx'
 import { Segmen } from '@/components/ui/Segmen'
@@ -11,9 +11,13 @@ const INPUT = 'h-12 min-w-0 rounded-tombol border-[1.5px] border-tepi bg-white p
 
 /** Kolom kanal, nomor aplikasi, dan stamp (dipakai panel kanan tablet dan sheet keranjang HP). */
 export function KanalDanStamp({ p, onStamp }: { p: ReturnType<typeof usePesanan>; onStamp?: () => void }) {
+  // Segmen kanal hanya tampil bila ada kanal lain selain Ambil. Keranjang lama yang masih di kanal nonaktif
+  // tetap melihat kanalnya, supaya kasir bisa pindah ke Ambil.
+  const kanal = daftarKanal()
+  const pilihan = kanal.some((k) => k.id === p.kanalId) ? kanal : [...kanal, cariKanal(p.kanalId)]
   return (
     <>
-      <Segmen label="Kanal" pilihan={daftarKanal} nilai={p.kanalId} onPilih={p.setKanal} />
+      {pilihan.length > 1 && <Segmen label="Kanal" pilihan={pilihan} nilai={p.kanalId} onPilih={p.setKanal} />}
       {p.ojol ? (
         <input
           aria-label="Nomor pesanan aplikasi"
@@ -28,7 +32,7 @@ export function KanalDanStamp({ p, onStamp }: { p: ReturnType<typeof usePesanan>
           <button type="button" onClick={onStamp} className="flex h-12 items-center justify-between bg-transparent p-0 text-base font-bold text-es-gelap">
             <span>{p.stamp ? `${p.stamp.nama}, ${p.stamp.saldo} stamp` : 'Tambah stamp'}</span>
             {p.stamp && (
-              <span className="text-siap">{p.info.some((x) => x.g.gratis) ? '1 gelas gratis dipakai' : p.stamp.saldo >= 9 ? '1 gratis siap dipakai' : ''}</span>
+              <span className="text-siap">{p.info.some((x) => x.g.gratis) ? '1 gelas gratis dipakai' : p.stamp.saldo >= usaha().stamp.target ? '1 gratis siap dipakai' : ''}</span>
             )}
           </button>
         )

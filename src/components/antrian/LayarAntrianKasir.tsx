@@ -1,8 +1,7 @@
 'use client'
+import { namaBahan, usaha } from '@/lib/katalog'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { usaha } from '@/content/usaha'
-import { namaBahan } from '@/content/menu'
 import { db } from '@/lib/db'
 import { gelasAktif, gelasStiker } from '@/lib/laporan'
 import { judulGelas, ringkasKustom } from '@/lib/gelas'
@@ -36,7 +35,7 @@ const jalankan = (p: Promise<unknown>) => p.catch(toastGagal)
 /** Satu pesanan di antrian: satu tombol utama per status (PRD 5.11). */
 function KartuPesanan({ t, sekarang, tanggalShift, habis, onStiker }: { t: Transaksi; sekarang: number; tanggalShift?: string; habis: readonly BahanId[]; onStiker: () => void }) {
   const menit = menitSejak(t.dibayarPada, sekarang)
-  const lama = menit > usaha.batasTungguMenit && t.antrian !== 'siap'
+  const lama = menit > usaha().batasTungguMenit && t.antrian !== 'siap'
   const kemarin = !!tanggalShift && t.tanggal !== tanggalShift
   return (
     <article aria-label={`Pesanan ${fmtNomor(t.nomor)}`} className="flex animate-masuk flex-col gap-2.5 border-b border-garis py-4">
@@ -76,7 +75,7 @@ function KartuPesanan({ t, sekarang, tanggalShift, habis, onStiker }: { t: Trans
               {b && (
                 <span className="block text-[17px] leading-[21px] font-bold text-batal">
                   <span className="sr-only">, </span>
-                  {namaBahan[b]} habis
+                  {namaBahan(b)} habis
                 </span>
               )}
             </button>

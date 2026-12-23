@@ -2,8 +2,8 @@
  * Data contoh (PRD 5.17). RNG dengan seed tetap, jadi hasilnya sama setiap kali untuk `sekarang` yang sama.
  * Waktu dibuat relatif terhadap sekarang supaya lama tunggu di antrian masuk akal kapan pun dibuka.
  */
-import { MENU, RACIK, TOPPING, type BahanId } from '@/content/menu'
-import { usaha, type KanalId } from '@/content/usaha'
+import { daftarMenu, daftarTopping, denganKatalog, KATALOG_BAWAAN, racik, usaha } from '@/lib/katalog'
+import type { BahanId, KanalId } from '@/lib/tipe'
 import { kanalById, total as hitungTotal } from './harga'
 import { lengkapiGelas } from './gelas'
 import { bagianTunai } from './bayar'
@@ -44,7 +44,7 @@ const pilihBobot = <T,>(r: Rng, xs: readonly (readonly [T, number])[]): T => {
 }
 const acak = (r: Rng, a: number, b: number) => a + Math.floor(r() * (b - a + 1))
 
-const BOBOT_MENU: [string, number][] = MENU.map((m) => [
+const bobotMenu = (): [string, number][] => daftarMenu().map((m) => [
   m.slug,
   { 'jus-alpukat': 9, 'jus-mangga': 8, 'stroberi-pisang': 7, 'jus-jeruk': 6, 'jus-jambu': 5, 'alpukat-kopi': 5, 'mangga-yogurt': 4 }[m.slug] ??
     (m.kategori === 'tambahan' ? 1.2 : 2.5),
@@ -57,19 +57,19 @@ function gelasAcak(r: Rng, id: string): GelasDraf {
     const n = r() < 0.6 ? 2 : 3
     const buah: BahanId[] = []
     while (buah.length < n) {
-      const b = RACIK.buah[acak(r, 0, RACIK.buah.length - 1)].id
+      const b = racik().buah[acak(r, 0, racik().buah.length - 1)].id
       if (!buah.includes(b)) buah.push(b)
     }
     return { id, menu: 'racik', buah, besar: r() < 0.3, gula: 'normal', es: 'normal', topping: [], catatan: [], gratis: false }
   }
-  const menu = pilihBobot(r, BOBOT_MENU)
+  const menu = pilihBobot(r, bobotMenu())
   return {
     id,
     menu,
     besar: r() < 0.3,
     gula: pilihBobot(r, [['normal', 77], ['sedikit', 15], ['tanpa', 8]] as const),
     es: pilihBobot(r, [['normal', 80], ['sedikit', 12], ['tanpa', 8]] as const),
-    topping: r() < 0.15 ? [TOPPING[acak(r, 0, TOPPING.length - 1)].id] : [],
+    topping: r() < 0.15 ? [daftarTopping()[acak(r, 0, daftarTopping().length - 1)].id] : [],
     catatan: r() < 0.05 ? ['es-dipisah'] : [],
     gratis: false,
   }
@@ -142,7 +142,7 @@ const NAMA = ['Andi', 'Bela', 'Citra', 'Dewi', 'Eko', 'Fajar', 'Gita', 'Hana', '
 /** Satu hari histori: satu shift yang sudah ditutup. */
 function hariLalu(r: Rng, tanggal: string, urutHari: number): { shift: Shift; transaksi: Transaksi[]; kas: Kas[] } {
   const kasir = urutHari % 4 === 3 ? 'Pemilik' : 'Wulan'
-  const shift: Shift = { id: `demo-s-${tanggal}`, tanggal, urutan: 1, kasir, modalAwal: usaha.modal.bawaan, dibukaPada: epochJakarta(tanggal, 9, 50 + acak(r, 0, 9)) }
+  const shift: Shift = { id: `demo-s-${tanggal}`, tanggal, urutan: 1, kasir, modalAwal: usaha().modal.bawaan, dibukaPada: epochJakarta(tanggal, 9, 50 + acak(r, 0, 9)) }
   const n = acak(r, 50, 80)
   const waktu = Array.from({ length: n }, () => epochJakarta(tanggal, pilihBobot(r, BOBOT_JAM), acak(r, 0, 59))).sort((a, b) => a - b)
   const transaksi = waktu.map((pada, i) => {
@@ -167,7 +167,7 @@ function hariLalu(r: Rng, tanggal: string, urutHari: number): { shift: Shift; tr
       const pada = t.dibayarPada + 3 * MENIT
       t.status = 'dibatalkan'
       t.antrian = 'diambil'
-      t.batal = { alasan: usaha.alasanBatal[acak(r, 0, 3)], pada }
+      t.batal = { alasan: usaha().alasanBatal[acak(r, 0, 3)], pada }
       t.pengembalian = [{ id: `${t.id}-p`, jenis: 'batal', nominal: t.total, lewat: 'laci', alasan: t.batal.alasan, shiftId: shift.id, pada }]
     }
   }
@@ -191,7 +191,7 @@ const g = (id: string, menu: string, ubah: Partial<GelasDraf> = {}): GelasDraf =
 function hariIni(r: Rng, sekarang: number): { shift: Shift; transaksi: Transaksi[]; kas: Kas[] } {
   const tanggal = tanggalJakarta(sekarang)
   const m = (menit: number) => sekarang - menit * MENIT
-  const shift: Shift = { id: `demo-s-${tanggal}`, tanggal, urutan: 1, kasir: 'Wulan', modalAwal: usaha.modal.bawaan, dibukaPada: m(389) }
+  const shift: Shift = { id: `demo-s-${tanggal}`, tanggal, urutan: 1, kasir: 'Wulan', modalAwal: usaha().modal.bawaan, dibukaPada: m(389) }
   const t: Transaksi[] = []
 
   // 001 sampai 015: sudah diambil
@@ -246,7 +246,12 @@ function hariIni(r: Rng, sekarang: number): { shift: Shift; transaksi: Transaksi
   return { shift, transaksi: t, kas }
 }
 
+/** Data demo selalu dari katalog bawaan, apa pun isi katalog owner (menu demo tetap ada di transaksi lama). */
 export function buatDataDemo(sekarang: number): DataDemo {
+  return denganKatalog(KATALOG_BAWAAN, () => buatDataDemoBawaan(sekarang))
+}
+
+function buatDataDemoBawaan(sekarang: number): DataDemo {
   const r = mulberry32(20261223)
   const hariIniTanggal = tanggalJakarta(sekarang)
   const shift: Shift[] = []
@@ -281,8 +286,11 @@ export function buatDataDemo(sekarang: number): DataDemo {
 export async function muatDemo(sekarang = Date.now()): Promise<DataDemo> {
   const data = buatDataDemo(sekarang)
   const d = db()
+  // Reset data demo: transaksi, shift, kas, stamp, bahan habis kembali ke contoh. Katalog dan akun tidak diubah.
   await d.transaction('rw', TABEL.map((n) => d[n]), async () => {
+    const katalog = await d.meta.get('katalog')
     await Promise.all(TABEL.map((n) => d[n].clear()))
+    if (katalog) await d.meta.put(katalog)
     await d.shift.bulkAdd(data.shift)
     await d.transaksi.bulkAdd(data.transaksi)
     await d.kas.bulkAdd(data.kas)

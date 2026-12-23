@@ -7,7 +7,9 @@ import { tutupUntukPindah } from '@/components/ui/Lapisan'
 import { kelasTombol, TautanTombol } from '@/components/ui/Tombol'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useShiftTerbuka } from '@/lib/hooks'
+import { useAkunMasuk, useShiftTerbuka } from '@/lib/hooks'
+import { bolehBuka } from '@/content/akses'
+import { aktifOwner, MENU_OWNER } from '@/components/owner/NavOwner'
 
 /** Tombol garis 48 × 48 pembuka sheet menu HP. */
 export function TombolMenuHP() {
@@ -23,11 +25,23 @@ export function TombolMenuHP() {
 export function KepalaHP({ judul, kiri, kanan }: { judul: ReactNode; kiri?: ReactNode; kanan?: ReactNode }) {
   const shift = useShiftTerbuka()
   const adaShift = shift !== undefined && shift !== 'memuat'
+  const path = usePathname()
   return (
     <header className="flex shrink-0 items-center gap-2 py-2.5 pr-3 pl-4">
       {kiri}
       <h1 className="min-w-0 flex-1 truncate text-2xl leading-[30px] font-extrabold">{judul}</h1>
-      {kanan ?? (adaShift && <TautanTombol href="/kasir" className="px-3.5">Pesanan</TautanTombol>)}
+      {kanan ??
+        (path.startsWith('/owner') ? (
+          <TautanTombol href="/kasir" className="px-3.5">
+            Ke kasir
+          </TautanTombol>
+        ) : (
+          adaShift && (
+            <TautanTombol href="/kasir" className="px-3.5">
+              Pesanan
+            </TautanTombol>
+          )
+        ))}
       <TombolMenuHP />
     </header>
   )
@@ -50,9 +64,17 @@ export function SheetMenuHP() {
   const path = usePathname()
   const router = useRouter()
   const shift = useShiftTerbuka()
-  if (dialog !== 'menuHP') return null
+  const akun = useAkunMasuk()
+  if (dialog !== 'menuHP' || !akun || akun === 'memuat') return null
   const adaShift = shift !== undefined && shift !== 'memuat'
-  const isi = MENU_HP.filter((m) => m.href !== path && (adaShift || !m.shift))
+  const diOwner = path.startsWith('/owner')
+  // Panel owner: menu owner dan jalan kembali ke kasir. Kasir: menu sesuai role, owner mendapat tambahan "Owner".
+  const isi: { href: string; nama: string }[] = diOwner
+    ? [...MENU_OWNER.filter((m) => !aktifOwner(path, m.href)), { href: '/kasir', nama: 'Ke kasir' }]
+    : [
+        ...MENU_HP.filter((m) => m.href !== path && (adaShift || !m.shift) && (m.href === 'bahanHabis' || bolehBuka(m.href, akun.role))),
+        ...(akun.role === 'owner' ? [{ href: '/owner', nama: 'Owner' }] : []),
+      ]
   return (
     <Sheet label="Menu lain" onTutup={() => buka(null)}>
       <nav aria-label="Menu utama" className="grid grid-cols-2 gap-2">
@@ -78,7 +100,7 @@ export function SheetMenuHP() {
             </Link>
           ),
         )}
-        {!adaShift && (
+        {!adaShift && !diOwner && (
           <Link
             href="/kasir/buka-shift"
             className={kelasTombol('utama', 'md', 'col-span-2 h-15 text-lg text-tinta')}

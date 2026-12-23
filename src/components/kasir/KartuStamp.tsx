@@ -1,7 +1,7 @@
 'use client'
+import { usaha } from '@/lib/katalog'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { usaha } from '@/content/usaha'
 import { teks } from '@/content/teks'
 import { cariKartu, hapusKartu } from '@/lib/aksi'
 import { adalahTambahan, dasar } from '@/lib/harga'
@@ -17,7 +17,6 @@ import { Keypad } from '@/components/ui/Keypad'
 import { Tombol } from '@/components/ui/Tombol'
 import { usePesanan } from './usePesanan'
 
-const TARGET = usaha.stamp.target
 
 /**
  * Kartu stamp (PRD 5.6, canvas Tuang-Stamp, Tuang-HP-Stamp, Tuang-HP-Stamp-Baru).
@@ -36,6 +35,7 @@ export function KartuStamp({ tablet, onTutup }: { tablet: boolean; onTutup: () =
   const kartu = useLiveQuery(async () => (valid ? ((await cariKartu(hp)) ?? null) : null), [hp, valid])
   const ada = kartu ? { nama: kartu.nama, saldo: kartu.saldo } : baru ? { nama: baru.nama, saldo: 0 } : null
   const belumTerdaftar = valid && kartu === null && !baru
+  const TARGET = usaha().stamp.target
   const bolehGratis = !!ada && ada.saldo >= TARGET
   // Yang bisa digratiskan dan yang mendapat stamp: gelas bukan Tambahan.
   const pilihan = p.info.filter((x) => !adalahTambahan(x.g))
@@ -163,7 +163,7 @@ export function KartuStamp({ tablet, onTutup }: { tablet: boolean; onTutup: () =
     </div>
   ) : (
     <div className="flex flex-col gap-1.5">
-      <div className={tablet ? 'text-2xl font-extrabold' : 'text-[19px] leading-[25px] font-extrabold'}>{teks.stampAturan}</div>
+      <div className={tablet ? 'text-2xl font-extrabold' : 'text-[19px] leading-[25px] font-extrabold'}>{`Beli ${usaha().stamp.target}, gratis 1.`}</div>
       <div className="text-[17px] leading-6 text-teks-kedua">{hp && !valid ? 'Nomor HP 10 sampai 13 digit, diawali 08.' : 'Ketik nomor HP pembeli untuk melihat atau membuat kartunya.'}</div>
     </div>
   )

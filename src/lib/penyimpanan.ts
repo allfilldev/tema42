@@ -1,6 +1,7 @@
 /** Cek penyimpanan, mode tanpa simpan, dan penyimpanan penuh (PRD 5.16). */
 'use client'
 import { buatDb, db, gantiDb } from './db'
+import { pastikanAkun } from './aksi/akun'
 import { tambahHari, tanggalJakarta } from './waktu'
 import { useUi } from '@/store/ui'
 
@@ -12,6 +13,8 @@ export async function cekPenyimpanan(): Promise<boolean> {
     await d.open()
     await d.meta.put({ kunci: '__uji', nilai: Date.now() })
     await d.meta.delete('__uji')
+    // Data baru atau terupgrade dari v1 mendapat akun bawaan (kasir 1234, owner 4321).
+    await pastikanAkun()
     return true
   } catch {
     return false
@@ -24,6 +27,7 @@ export async function pakaiTanpaSimpan(): Promise<void> {
   const d = buatDb({ indexedDB: new fake.IDBFactory(), IDBKeyRange: fake.IDBKeyRange })
   await d.open()
   gantiDb(d)
+  await pastikanAkun()
 }
 
 export async function cobaLagi(): Promise<boolean> {

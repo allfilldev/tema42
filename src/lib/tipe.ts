@@ -1,8 +1,9 @@
 /** Tipe data tersimpan (PRD 7.2). Semua uang bilangan bulat rupiah, waktu epoch ms. */
-import type { BahanId, Tingkat } from '@/content/menu'
-import type { KanalId } from '@/content/usaha'
-
-export type { Tingkat, BahanId, KanalId }
+/** Bahan, kanal, dan kategori bisa ditambah owner (katalog), jadi id-nya string. */
+export type BahanId = string
+export type KanalId = string
+export type KategoriId = string
+export type Tingkat = 'normal' | 'sedikit' | 'tanpa'
 export type StatusAntrian = 'menunggu' | 'diracik' | 'siap' | 'diambil'
 export type MetodeBayar = 'tunai' | 'qris' | 'campur' | 'aplikasi'
 export type LewatKembali = 'laci' | 'transfer' | 'belum' | 'aplikasi'
@@ -81,7 +82,10 @@ export interface Shift {
   id: string
   tanggal: string
   urutan: number
+  /** salinan nama akun yang membuka shift */
   kasir: string
+  /** akun yang membuka shift (kosong pada data sebelum ada akun) */
+  akunId?: string
   modalAwal: number
   dibukaPada: number
   ditutupPada?: number
@@ -118,4 +122,25 @@ export interface BahanHabis {
 export interface Meta {
   kunci: string
   nilai: unknown
+}
+
+/** Foto unggahan owner untuk menu dan bahan (Milestone 3). */
+export interface Foto {
+  id: string
+  blob: Blob
+  tipe: string
+  dibuatPada: number
+}
+
+export type Role = 'kasir' | 'owner'
+
+/** Akun masuk dengan PIN per orang. PIN disimpan sebagai hash bergaram (lib/pin.ts). */
+export interface Akun {
+  id: string
+  nama: string
+  role: Role
+  pinHash: string
+  garam: string
+  aktif: boolean
+  dibuatPada: number
 }

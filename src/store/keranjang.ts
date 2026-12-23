@@ -1,11 +1,11 @@
 'use client'
 /** Keranjang aktif (PRD 2.5: add, edit, tog, del, ganda, urung). Disalin ke meta.draft setiap berubah. */
+import { cariKanal } from '@/lib/katalog'
+import type { BahanId } from '@/lib/tipe'
 import { create } from 'zustand'
-import type { BahanId } from '@/content/menu'
-import { daftarKanal } from '@/content/usaha'
 import { adalahTambahan, kanalById, total } from '@/lib/harga'
 import { gelasBaru, namaGelas } from '@/lib/gelas'
-import { lepasToppingHabis, stop } from '@/lib/bahan'
+import { lepasToppingHabis, masalahGelas } from '@/lib/bahan'
 import { uid } from '@/lib/id'
 import type { Draft, StampKeranjang } from '@/lib/aksi/meta'
 import type { GelasDraf, KanalId } from '@/lib/tipe'
@@ -62,7 +62,7 @@ export const useKeranjang = create<KeranjangState>((set, get) => {
     tambah: (menu, habis, buah) => {
       const s = get()
       const a = s.gelas[s.aktif]
-      if (a && stop(a, habis).length) {
+      if (a && masalahGelas(a, habis)) {
         const baru: GelasDraf = {
           ...a,
           menu,
@@ -165,6 +165,6 @@ export const draftDari = (s: Draft): Draft => ({
 })
 
 /** Nama kanal untuk toast "Harga Ojol A dipakai." */
-export const namaKanal = (k: KanalId) => daftarKanal.find((x) => x.id === k)?.nama ?? k
+export const namaKanal = (k: KanalId) => cariKanal(k).nama
 
 export { namaGelas }

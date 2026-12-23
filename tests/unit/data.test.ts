@@ -90,7 +90,7 @@ describe('cadangan', () => {
     await muatDemo(SEKARANG)
     await db().meta.put({ kunci: 'draft', nilai: { gelas: [] } })
     const f = await buatCadangan(SEKARANG)
-    expect(f).toMatchObject({ aplikasi: 'braga-juice', versi: 1, dibuat: '2026-12-23T21:05:00+07:00' })
+    expect(f).toMatchObject({ aplikasi: 'braga-juice', versi: 2, dibuat: '2026-12-23T21:05:00+07:00' })
     expect(f.data.meta.some((m) => m.kunci === 'draft')).toBe(false)
     const teks = JSON.stringify(f)
 
@@ -106,7 +106,7 @@ describe('cadangan', () => {
   it('file lain, versi lebih baru, dan isi rusak ditolak dengan pesan jelas', async () => {
     expect(() => bacaCadangan('bukan json')).toThrow(/bukan file cadangan Braga Juice/)
     expect(() => bacaCadangan(JSON.stringify({ aplikasi: 'pentol', versi: 1 }))).toThrow(/bukan cadangan Braga Juice/)
-    expect(() => bacaCadangan(JSON.stringify({ aplikasi: 'braga-juice', versi: 2, dibuat: '', data: {} }))).toThrow(/lebih baru/)
+    expect(() => bacaCadangan(JSON.stringify({ aplikasi: 'braga-juice', versi: 3, dibuat: '', data: {} }))).toThrow(/lebih baru/)
     const rusak = { aplikasi: 'braga-juice', versi: 1, dibuat: '', data: { shift: [{ id: 1 }], transaksi: [], kas: [], stamp: [], bahanHabis: [], meta: [] } }
     expect(() => bacaCadangan(JSON.stringify(rusak))).toThrow(/rusak di bagian shift, baris ke-1/)
   })
@@ -158,5 +158,74 @@ describe('penyimpanan penuh', () => {
     await expect(p).resolves.toBe('tersimpan')
     expect(coba).toBe(2)
     expect(useUi.getState().tertahan).toBeNull()
+  })
+})
+
+describe('cadangan versi 2 (Milestone 4)', () => {
+  it('ikut akun, katalog, dan foto; pulihkan mengembalikan semuanya', async () => {
+    const { pastikanAkun, simpanKatalog, masukDenganPin } = await import('@/lib/aksi')
+    const { KATALOG_BAWAAN } = await import('@/lib/katalog')
+    await muatDemo(SEKARANG)
+    await pastikanAkun()
+    await db().foto.add({ id: 'f-kiwi', blob: new Blob([new Uint8Array([1, 2, 3, 250])], { type: 'image/webp' }), tipe: 'image/webp', dibuatPada: 1 })
+    const k = structuredClone(KATALOG_BAWAAN)
+    k.usaha.nama = 'Braga Juice Dago'
+    k.bahan.push({ id: 'kiwi', nama: 'Kiwi', warna: '#8DBF3C', fotoId: 'f-kiwi', aktif: true })
+    await simpanKatalog(k)
+
+    const f = await buatCadangan(SEKARANG)
+    expect(f.versi).toBe(2)
+    expect(f.data.akun).toHaveLength(2)
+    expect(f.data.foto).toEqual([expect.objectContaining({ id: 'f-kiwi', data: 'data:image/webp;base64,AQID+g==' })])
+    const teks = JSON.stringify(f)
+
+    // Ubah semuanya, lalu pulihkan.
+    await db().akun.clear()
+    await db().foto.clear()
+    await db().meta.delete('katalog')
+    await pulihkan(bacaCadangan(teks))
+    expect(await masukDenganPin('4321')).toMatchObject({ nama: 'Pemilik', role: 'owner' })
+    const kat = (await db().meta.get('katalog'))?.nilai as { usaha: { nama: string } }
+    expect(kat.usaha.nama).toBe('Braga Juice Dago')
+    const foto = await db().foto.get('f-kiwi')
+    expect([...new Uint8Array(await foto!.blob.arrayBuffer())]).toEqual([1, 2, 3, 250])
+    expect(ringkasCadangan(bacaCadangan(teks))).toMatchObject({ akun: 2, foto: 1, menu: 26 })
+  })
+
+  it('file versi 1 tetap bisa dipulihkan: akun di perangkat dipertahankan, katalog kembali bawaan', async () => {
+    const { pastikanAkun, masukDenganPin, tambahAkun } = await import('@/lib/aksi')
+    await muatDemo(SEKARANG)
+    await pastikanAkun()
+    await tambahAkun({ nama: 'Rani', role: 'kasir', pin: '5678' })
+    const v2 = await buatCadangan(SEKARANG)
+    const v1 = { aplikasi: 'braga-juice', versi: 1, dibuat: v2.dibuat, data: { ...v2.data, akun: undefined, foto: undefined } }
+    await db().meta.put({ kunci: 'katalog', nilai: { rusak: true } })
+    const f = bacaCadangan(JSON.stringify(v1))
+    expect(ringkasCadangan(f).akun).toBeUndefined()
+    await pulihkan(f)
+    expect(await masukDenganPin('5678')).toMatchObject({ nama: 'Rani' })
+    expect(await db().meta.get('katalog')).toBeUndefined()
+  })
+
+  it('file dengan akun tanpa owner aktif ditolak', async () => {
+    const { pastikanAkun } = await import('@/lib/aksi')
+    await pastikanAkun()
+    const f = await buatCadangan(SEKARANG)
+    f.data.akun = f.data.akun!.map((a) => ({ ...a, role: 'kasir' as const }))
+    expect(() => bacaCadangan(JSON.stringify(f))).toThrow('tidak punya akun owner aktif')
+  })
+
+  it('reset data demo tidak mengubah katalog dan akun', async () => {
+    const { pastikanAkun, simpanKatalog, tambahAkun } = await import('@/lib/aksi')
+    const { KATALOG_BAWAAN } = await import('@/lib/katalog')
+    await pastikanAkun()
+    await tambahAkun({ nama: 'Rani', role: 'kasir', pin: '5678' })
+    const k = structuredClone(KATALOG_BAWAAN)
+    k.ukuranBesar = 6_000
+    await simpanKatalog(k)
+    await muatDemo(SEKARANG)
+    expect(((await db().meta.get('katalog'))?.nilai as { ukuranBesar: number }).ukuranBesar).toBe(6_000)
+    expect(await db().akun.count()).toBe(3)
+    expect(await db().transaksi.count()).toBeGreaterThan(0)
   })
 })

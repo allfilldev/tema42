@@ -1,5 +1,6 @@
 /** Ganti menu setelah dibayar karena bahan habis (PRD 5.8, 6.3). Murni. */
-import { MENU, type BahanId } from '@/content/menu'
+import { daftarMenu } from '@/lib/katalog'
+import type { BahanId } from '@/lib/tipe'
 import { kanalById } from './harga'
 import { lengkapiGelas } from './gelas'
 import { habisMenu, lepasToppingHabis } from './bahan'
@@ -24,7 +25,7 @@ export function buatPengganti(lama: Gelas, slug: string, kanal: KanalId, habis: 
  * (ukuran, topping, kanal sama) tidak lebih mahal dari gelas lama. Urut dari yang termahal.
  */
 export function daftarPengganti(lama: Gelas, kanal: KanalId, habis: readonly BahanId[]): Pengganti[] {
-  return MENU.filter((m) => m.kategori !== 'tambahan' && m.slug !== lama.menu && habisMenu(m, habis) === undefined)
+  return daftarMenu().filter((m) => m.kategori !== 'tambahan' && m.slug !== lama.menu && habisMenu(m, habis) === undefined)
     .map((m) => {
       const gelas = buatPengganti(lama, m.slug, kanal, habis, '')
       return { gelas, selisih: lama.dibayar - gelas.dibayar }

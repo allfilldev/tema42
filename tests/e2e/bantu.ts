@@ -37,17 +37,24 @@ export { expect }
 export type Cetak = { jenis?: string; halaman: number; page: string }
 export const cetakan = (page: Page) => page.evaluate(() => (window as unknown as { __cetak: Cetak[] }).__cetak)
 
-/** Masuk ke kasir. Tab baru selalu terkunci (PRD 4.4). `demo` memuat data contoh saat pertama dibuka. */
-export async function masuk(page: Page, o: { demo?: boolean } = { demo: true }) {
+export const PIN_KASIR = '1234'
+export const PIN_OWNER = '4321'
+
+/**
+ * Masuk dengan PIN (kasir 1234, owner 4321). Tab baru selalu terkunci (PRD 4.4).
+ * `demo` memuat data contoh saat pertama dibuka.
+ */
+export async function masuk(page: Page, o: { demo?: boolean; pin?: string } = {}) {
+  const demo = o.demo ?? true
   await page.goto('/')
   const contoh = page.getByRole('button', { name: /data contoh/ })
   const kosong = page.getByRole('button', { name: 'Mulai kosong' })
   await expect(page.getByText('Masukkan PIN')).toBeVisible()
-  if (o.demo && (await contoh.isVisible())) await contoh.click()
-  else if (!o.demo && (await kosong.isVisible())) await kosong.click()
-  for (const d of '1234') await page.getByRole('button', { name: d, exact: true }).click()
-  await page.getByRole('button', { name: 'Masuk' }).click()
-  await expect(page).toHaveURL(/\/kasir/)
+  if (demo && (await contoh.isVisible())) await contoh.click()
+  else if (!demo && (await kosong.isVisible())) await kosong.click()
+  for (const d of o.pin ?? PIN_KASIR) await page.getByRole('button', { name: d, exact: true }).click()
+  await page.getByRole('button', { name: /^Masuk sebagai/ }).click()
+  await expect(page).toHaveURL(/\/(kasir|owner)/)
 }
 
 /** Ubin menu berdasarkan nama di ubin, misalnya "Mangga" (kategori Jus Buah). */

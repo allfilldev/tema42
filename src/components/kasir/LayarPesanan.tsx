@@ -1,6 +1,7 @@
 'use client'
+import { cariMenu } from '@/lib/katalog'
+import type { KategoriId } from '@/lib/tipe'
 import { useState } from 'react'
-import { menuBySlug, namaBahan, type KategoriId } from '@/content/menu'
 import { teks } from '@/content/teks'
 import { useNomorBerikutnya, useShiftTerbuka, useTablet } from '@/lib/hooks'
 import { nomor as fmtNomor, rp } from '@/lib/format'
@@ -38,7 +39,7 @@ function PanelKustom({ p }: { p: ReturnType<typeof usePesanan> }) {
         <div className="text-[17px] text-teks-kedua">{teks.keranjangKosong}</div>
       </div>
     )
-  const tambahan = menuBySlug.get(a.g.menu)?.kategori === 'tambahan'
+  const tambahan = cariMenu(a.g.menu)?.kategori === 'tambahan'
   return (
     <div className="grid grid-cols-[68px_minmax(0,1fr)] gap-2 xl:grid-cols-[76px_minmax(0,1fr)]">
       <div className="-ml-2 flex h-[190px] flex-col items-center justify-end pb-[22px]">
@@ -58,9 +59,9 @@ function PanelKustom({ p }: { p: ReturnType<typeof usePesanan> }) {
             Hapus
           </Tombol>
         </div>
-        {a.habis ? (
+        {a.masalah ? (
           <div role="status" className="pt-3.5 text-[19px] font-bold text-batal">
-            {namaBahan[a.habis]} habis. Pilih menu pengganti di atas, kustomnya tetap.
+            {a.masalah}. Pilih menu pengganti di atas, kustomnya tetap.
           </div>
         ) : tambahan ? (
           <div className="pt-3 text-[17px] text-teks-kedua">{teks.tanpaPilihan}</div>
@@ -91,7 +92,7 @@ function PesananTablet() {
       <main className="flex min-w-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 overflow-y-auto">
           {mode === 'menu' ? (
-            <GridMenu kanal={p.kanal} habis={p.habis} gelas={p.gelas} aktif={p.aktif && !p.aktif.habis ? p.aktif.g : undefined} onTambah={(s) => tambah(s)} onRacik={() => setMode('racik')} />
+            <GridMenu kanal={p.kanal} habis={p.habis} gelas={p.gelas} aktif={p.aktif && !p.aktif.masalah ? p.aktif.g : undefined} onTambah={(s) => tambah(s)} onRacik={() => setMode('racik')} />
           ) : (
             <div className="flex flex-col gap-4 px-5 pt-5">
               <div className="flex items-center justify-between">
@@ -139,18 +140,18 @@ function PesananHP() {
   const pilihGelas = (i: number) => {
     p.aksi.pilih(i)
     const x = p.info[i]
-    if (x?.habis) {
+    if (x?.masalah) {
       // Gelas habis: tutup sheet dan buka kategori asalnya (PRD 5.7).
       setSheet(null)
       setMode('menu')
-      const kat = menuBySlug.get(x.g.menu)?.kategori
+      const kat = cariMenu(x.g.menu)?.kategori
       if (kat) setKategori(kat)
       else setMode('racik')
     } else setSheet('kustom')
   }
 
   const r = ringkasRacik(buah, p.kanal)
-  const tambahan = a ? menuBySlug.get(a.g.menu)?.kategori === 'tambahan' : false
+  const tambahan = a ? cariMenu(a.g.menu)?.kategori === 'tambahan' : false
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -169,7 +170,7 @@ function PesananHP() {
       {mode === 'menu' && <KategoriHP nilai={kategori} onPilih={setKategori} />}
       <main className="tanpa-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-2">
         {mode === 'menu' ? (
-          <GridMenuHP kategori={kategori} kanal={p.kanal} habis={p.habis} gelas={p.gelas} aktif={a && !a.habis ? a.g : undefined} onTambah={(s) => tambah(s)} onRacik={() => setMode('racik')} />
+          <GridMenuHP kategori={kategori} kanal={p.kanal} habis={p.habis} gelas={p.gelas} aktif={a && !a.masalah ? a.g : undefined} onTambah={(s) => tambah(s)} onRacik={() => setMode('racik')} />
         ) : (
           <PilihBuah hp pilih={buah} habis={p.habis} onUbah={setBuah} />
         )}
@@ -203,8 +204,8 @@ function PesananHP() {
                 <FotoGelas g={a.g} ukuran={42} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[17px] leading-5 font-bold">{a.judul}</div>
-                  <div className={cx('truncate text-[15px] leading-[19px] font-bold', a.habis ? 'text-batal' : 'text-es-gelap')}>
-                    {a.habis ? `${namaBahan[a.habis]} habis, pilih menu lain` : a.kustom || (tambahan ? '' : teks.seperti)}
+                  <div className={cx('truncate text-[15px] leading-[19px] font-bold', a.masalah ? 'text-batal' : 'text-es-gelap')}>
+                    {a.masalah ? `${a.masalah}, pilih menu lain` : a.kustom || (tambahan ? '' : teks.seperti)}
                   </div>
                 </div>
                 <Tombol onClick={() => setSheet('kustom')}>Ubah</Tombol>
@@ -235,9 +236,9 @@ function PesananHP() {
             </div>
             <div className="text-xl font-bold">{rp(a.harga)}</div>
           </div>
-          {a.habis ? (
+          {a.masalah ? (
             <div role="status" className="text-lg font-bold text-batal">
-              {namaBahan[a.habis]} habis. Pilih menu pengganti, kustomnya tetap.
+              {a.masalah}. Pilih menu pengganti, kustomnya tetap.
             </div>
           ) : tambahan ? (
             <div className="text-[17px] text-teks-kedua">{teks.tanpaPilihan}</div>

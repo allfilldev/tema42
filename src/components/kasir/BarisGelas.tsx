@@ -1,7 +1,6 @@
 'use client'
 import { angka } from '@/lib/format'
 import { cx } from '@/lib/cx'
-import { namaBahan } from '@/content/menu'
 import type { InfoGelas } from './usePesanan'
 import { FotoGelas } from './GambarGelas'
 
@@ -17,8 +16,8 @@ export function BarisGelas({ x, aktif, onPilih }: { x: InfoGelas; aktif: boolean
       <FotoGelas g={x.g} ukuran={46} />
       <span className="min-w-0 flex-1">
         <span className="block text-[17px] leading-5 font-bold">{x.judul}</span>
-        {x.kustom && !x.habis && <span className="block text-[15px] leading-[19px] font-bold text-es-gelap">{x.kustom}</span>}
-        {x.habis && <span className="block text-[15px] leading-[19px] font-bold text-batal">{namaBahan[x.habis]} habis, ganti menu</span>}
+        {x.kustom && !x.masalah && <span className="block text-[15px] leading-[19px] font-bold text-es-gelap">{x.kustom}</span>}
+        {x.masalah && <span className="block text-[15px] leading-[19px] font-bold text-batal">{x.masalah}, ganti menu</span>}
         {x.g.gratis && <span className="block text-[15px] leading-[19px] font-bold text-siap">Gratis dari stamp</span>}
       </span>
       <span className="text-[17px] font-bold">{angka(x.dibayar)}</span>

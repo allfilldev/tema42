@@ -1,4 +1,5 @@
-import { warnaBahan, type BahanId, type Tingkat } from '@/content/menu'
+import { warnaBahan } from '@/lib/katalog'
+import type { BahanId, Tingkat } from '@/lib/tipe'
 import { cx } from '@/lib/cx'
 
 /** Warna tiga lapis cairan, es batu, dan titik topping. Logika `warna` dan `gl` di canvas. */
@@ -22,9 +23,9 @@ export function warnaGelas(bahan: readonly BahanId[], opsi?: { es?: Tingkat; top
   const a: BahanId[] = b.length ? b : ['yogurt']
   const es = opsi?.es
   return {
-    c1: warnaBahan[a[0]],
-    c2: warnaBahan[a.length > 1 ? a[1] : a[0]],
-    c3: warnaBahan[a[a.length - 1]],
+    c1: warnaBahan(a[0]),
+    c2: warnaBahan(a.length > 1 ? a[1] : a[0]),
+    c3: warnaBahan(a[a.length - 1]),
     i1: es !== undefined && es !== 'tanpa',
     i2: es === 'normal',
     topping: !!opsi?.topping,
@@ -78,7 +79,7 @@ function GelasPenuh({ transform, warna }: { transform: string; warna: string }) 
 export function TigaGelas({
   lebar = 440,
   className,
-  warna = [warnaBahan.mangga, warnaBahan.semangka, warnaBahan.alpukat],
+  warna = ['#FFA91F', '#EF4B5C', '#A3BF4B'],
 }: {
   lebar?: number
   className?: string
@@ -95,4 +96,4 @@ export function TigaGelas({
 }
 
 /** Tiga gelas layar kosong Antrian dan Riwayat: alpukat, semangka, mangga. */
-export const WARNA_KOSONG: [string, string, string] = [warnaBahan.alpukat, warnaBahan.semangka, warnaBahan.mangga]
+export const WARNA_KOSONG: [string, string, string] = ['#A3BF4B', '#EF4B5C', '#FFA91F']

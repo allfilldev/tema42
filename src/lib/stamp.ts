@@ -1,7 +1,8 @@
-/** Kartu stamp: beli 9 gratis 1 (PRD 6.5, 5.6). */
-import { usaha, type KanalId } from '@/content/usaha'
+/** Kartu stamp: beli 9 gratis 1 (PRD 6.5, 5.6). Target dari katalog. */
+import { usaha } from '@/lib/katalog'
+import type { KanalId } from '@/lib/tipe'
 
-const TARGET = usaha.stamp.target
+const target = () => usaha().stamp.target
 
 /** Nomor HP valid: 10 sampai 13 digit, diawali 08. */
 export const hpValid = (hp: string) => /^08\d{8,11}$/.test(hp)
@@ -12,9 +13,9 @@ export function stampMasuk(gelas: readonly { tambahan: boolean; gratis: boolean 
   return gelas.filter((g) => !g.tambahan && !g.gratis).length
 }
 
-export const bisaGratis = (saldo: number) => saldo >= TARGET
+export const bisaGratis = (saldo: number) => saldo >= target()
 
-export const saldoBaru = (saldo: number, adaGratis: boolean, masuk: number) => saldo - (adaGratis ? TARGET : 0) + masuk
+export const saldoBaru = (saldo: number, adaGratis: boolean, masuk: number) => saldo - (adaGratis ? target() : 0) + masuk
 
 /** Saldo setelah transaksi dibatalkan: stamp masuk ditarik, gratis dikembalikan. */
-export const saldoSaatDibatal = (saldo: number, adaGratis: boolean, masuk: number) => Math.max(0, saldo - masuk + (adaGratis ? TARGET : 0))
+export const saldoSaatDibatal = (saldo: number, adaGratis: boolean, masuk: number) => Math.max(0, saldo - masuk + (adaGratis ? target() : 0))

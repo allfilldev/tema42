@@ -1,10 +1,10 @@
 'use client'
-import Image from 'next/image'
-import { fotoBahan, KATEGORI, MENU, type KategoriId } from '@/content/menu'
+import { daftarKategori, daftarMenu, teksPilihBuah, type Kanal } from '@/lib/katalog'
+import { FotoBahan } from '@/components/Foto'
+import type { KategoriId } from '@/lib/tipe'
 import { harga } from '@/lib/harga'
 import { habisMenu } from '@/lib/bahan'
 import { cx } from '@/lib/cx'
-import type { Kanal } from '@/content/usaha'
 import type { BahanId, GelasDraf } from '@/lib/tipe'
 import { UbinMenu } from './UbinMenu'
 
@@ -27,7 +27,7 @@ export function UbinRacik({ onPilih, hp = false }: { onPilih: () => void; hp?: b
         Racik sendiri
         <span aria-hidden="true" className="flex gap-0.5">
           {(['mangga', 'stroberi', 'naga'] as const).map((b) => (
-            <Image key={b} src={fotoBahan(b)} alt="" width={44} height={44} unoptimized />
+            <FotoBahan key={b} id={b} ukuran={44} />
           ))}
         </span>
       </button>
@@ -35,13 +35,13 @@ export function UbinRacik({ onPilih, hp = false }: { onPilih: () => void; hp?: b
   return (
     <button type="button" onClick={onPilih} className="relative col-span-2 flex h-full min-h-0 flex-col justify-between rounded-ubin bg-tinta px-3.5 py-2.5 text-left text-white [container-type:size]">
       <span className="relative z-10 text-xl leading-6 font-extrabold @max-[200px]:text-lg">Racik sendiri</span>
-      <span className="relative z-10 text-[15px] leading-5 @max-[200px]:pr-11 @max-[200px]:text-sm">Pilih 2 atau 3 buah</span>
+      <span className="relative z-10 text-[15px] leading-5 @max-[200px]:pr-11 @max-[200px]:text-sm">{teksPilihBuah()}</span>
       {/* Di ubin sempit cukup dua buah di kanan bawah, supaya teks tidak tertutup. */}
       <span aria-hidden="true" className="absolute right-1 bottom-1 flex">
-        <Image src={fotoBahan('mangga')} alt="" width={54} height={54} unoptimized className="size-[min(54px,calc(70cqh+2px))] @max-[200px]:hidden" />
-        <Image src={fotoBahan('naga')} alt="" width={54} height={54} unoptimized className="size-[min(54px,calc(70cqh+2px))] @max-[200px]:size-[min(44px,46cqh)]" />
+        <FotoBahan id="mangga" ukuran={54} className="size-[min(54px,calc(70cqh+2px))]! @max-[200px]:hidden" />
+        <FotoBahan id="naga" ukuran={54} className="size-[min(54px,calc(70cqh+2px))]! @max-[200px]:size-[min(44px,46cqh)]!" />
       </span>
-      <Image src={fotoBahan('stroberi')} alt="" width={52} height={52} unoptimized className="absolute top-0.5 right-[31px] size-[min(52px,calc(70cqh+2px))] @max-[200px]:hidden" />
+      <FotoBahan id="stroberi" ukuran={52} className="absolute! top-0.5 right-[31px] size-[min(52px,calc(70cqh+2px))]! @max-[200px]:hidden" />
     </button>
   )
 }
@@ -51,7 +51,7 @@ export function GridMenu({ kanal, habis, gelas, aktif, onTambah, onRacik }: Prop
   return (
     // Di 1280 × 800 tinggi baris = canvas (96 dan 56). Di layar lebih tinggi, baris ikut membesar.
     <div className="flex h-full flex-col gap-2 px-5 pt-4">
-      {KATEGORI.map((k) => (
+      {daftarKategori().map((k) => (
         <section
           key={k.id}
           aria-label={k.nama}
@@ -63,7 +63,7 @@ export function GridMenu({ kanal, habis, gelas, aktif, onTambah, onRacik }: Prop
         >
           <h2 className="pt-[9px] text-[15px] leading-[19px] font-bold xl:text-base">{k.nama}</h2>
           <div className={cx('grid auto-rows-[minmax(0,1fr)] gap-2', k.id === 'tambahan' ? 'grid-cols-4' : 'grid-cols-6')}>
-            {MENU.filter((m) => m.kategori === k.id).map((m) => {
+            {daftarMenu().filter((m) => m.kategori === k.id).map((m) => {
               const h = habisMenu(m, habis)
               return (
                 <UbinMenu
@@ -90,7 +90,7 @@ export function GridMenu({ kanal, habis, gelas, aktif, onTambah, onRacik }: Prop
 export function KategoriHP({ nilai, onPilih }: { nilai: KategoriId; onPilih: (k: KategoriId) => void }) {
   return (
     <div role="group" aria-label="Kategori" className="tanpa-scrollbar flex shrink-0 gap-1.5 overflow-x-auto px-3 pb-2.5">
-      {KATEGORI.map((k) => (
+      {daftarKategori().map((k) => (
         <button
           key={k.id}
           type="button"
@@ -109,7 +109,7 @@ export function KategoriHP({ nilai, onPilih }: { nilai: KategoriId; onPilih: (k:
 export function GridMenuHP({ kategori, kanal, habis, gelas, aktif, onTambah, onRacik }: Props & { kategori: KategoriId }) {
   return (
     <div className="grid grid-cols-2 content-start gap-x-2 gap-y-2.5 sm:grid-cols-3 md:grid-cols-4">
-      {MENU.filter((m) => m.kategori === kategori).map((m) => (
+      {daftarMenu().filter((m) => m.kategori === kategori).map((m) => (
         <UbinMenu
           key={m.slug}
           hp

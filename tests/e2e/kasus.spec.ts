@@ -1,5 +1,5 @@
 /** Mangga habis, ganti menu setelah bayar, batalkan (PRD 14.7, 14.8). */
-import { angkaLaporan, cetakan, expect, masuk, tabel, test, ubin } from './bantu'
+import { angkaLaporan, cetakan, expect, masuk, PIN_OWNER, tabel, test, ubin } from './bantu'
 import type { Page } from '@playwright/test'
 
 type Trx = { id: string; nomor: number; tanggal: string; status: string; antrian: string; total: number; pengembalian: { jenis: string; nominal: number; lewat: string }[] }
@@ -45,7 +45,8 @@ test('mangga habis: 5 menu mati, gelas di keranjang menahan Bayar, 021 dan 023 b
 })
 
 test('batalkan mengeluarkan transaksi dari penjualan, antrian, dan stamp sekaligus', async ({ page }) => {
-  await masuk(page)
+  // Owner, karena uji ini membaca Laporan.
+  await masuk(page, { pin: PIN_OWNER })
   const t17 = await hariIni(page, 17)
   const saldoAwal = (await tabel<{ hp: string; saldo: number }>(page, 'stamp'))[0].saldo
 

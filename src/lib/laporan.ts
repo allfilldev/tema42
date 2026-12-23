@@ -1,5 +1,6 @@
 /** Penjualan dan laporan (PRD 6.3, 5.15, Storyboard 6). Murni. */
-import { daftarKanal, type KanalId } from '@/content/usaha'
+import { cariKanal, daftarKanal } from '@/lib/katalog'
+import type { KanalId } from '@/lib/tipe'
 import { judulGelas } from './gelas'
 import { jamJakarta } from './waktu'
 import type { Gelas, Shift, Transaksi } from './tipe'
@@ -63,7 +64,8 @@ export function buatLaporan(
   const grafik = new Map<string, number>()
   if (opsi.per === 'hari') for (const d of opsi.tanggal ?? []) grafik.set(d, 0)
 
-  const kanal = new Map<KanalId, { nilai: number; jumlah: number }>(daftarKanal.map((k) => [k.id, { nilai: 0, jumlah: 0 }]))
+  // Kanal aktif selalu tampil; kanal nonaktif ikut bila ada transaksinya di rentang ini.
+  const kanal = new Map<KanalId, { nilai: number; jumlah: number }>(daftarKanal().map((k) => [k.id, { nilai: 0, jumlah: 0 }]))
   const menu = new Map<string, number>()
   let reguler = 0
   let besar = 0
@@ -76,6 +78,7 @@ export function buatLaporan(
     const p = penjualan(t)
     const kunci = opsi.per === 'jam' ? String(jamJakarta(t.dibayarPada)) : t.tanggal
     grafik.set(kunci, (grafik.get(kunci) ?? 0) + p)
+    if (!kanal.has(t.kanal)) kanal.set(t.kanal, { nilai: 0, jumlah: 0 })
     const k = kanal.get(t.kanal)!
     k.nilai += p
     k.jumlah++
@@ -125,7 +128,7 @@ export function buatLaporan(
     tambahan,
     grafik: grafikAkhir,
     palingRamai,
-    kanal: daftarKanal.map((k) => ({ id: k.id, nama: k.nama, ...kanal.get(k.id)! })),
+    kanal: [...kanal.entries()].map(([id, x]) => ({ id, nama: cariKanal(id).id === id ? cariKanal(id).nama : id, ...x })),
     bayar,
     tunaiDikembalikan,
     terlaris: [...menu.entries()].map(([nama, jumlah]) => ({ nama, jumlah })).sort((a, b) => b.jumlah - a.jumlah || a.nama.localeCompare(b.nama)),

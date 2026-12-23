@@ -1,5 +1,6 @@
 'use client'
-import { CATATAN, type Tingkat } from '@/content/menu'
+import { daftarCatatan, ukuranBesar } from '@/lib/katalog'
+import type { Tingkat } from '@/lib/tipe'
 import { toppingTersedia } from '@/lib/bahan'
 import { angka } from '@/lib/format'
 import { Pilihan } from '@/components/ui/Pilihan'
@@ -28,7 +29,7 @@ export function PilihanKustom({ g, habis, tata }: { g: GelasDraf; habis: readonl
       <Pilihan aktif={!g.besar} bawaan onClick={() => ubah({ besar: false })}>
         Reguler
       </Pilihan>
-      <Pilihan aktif={g.besar} sub="+5.000" onClick={() => ubah({ besar: true })}>
+      <Pilihan aktif={g.besar} sub={`+${angka(ukuranBesar())}`} onClick={() => ubah({ besar: true })}>
         Besar
       </Pilihan>
     </div>
@@ -47,7 +48,7 @@ export function PilihanKustom({ g, habis, tata }: { g: GelasDraf; habis: readonl
       {t.nama}
     </Pilihan>
   ))
-  const catatan = CATATAN.map((c) => (
+  const catatan = daftarCatatan().map((c) => (
     <Pilihan key={c.id} aktif={g.catatan.includes(c.id)} onClick={() => togel('catatan', c.id)}>
       {c.nama}
     </Pilihan>

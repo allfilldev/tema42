@@ -3,8 +3,8 @@
  * Hitam putih, tanpa gambar, ukuran dalam mm dan pt supaya sama di semua printer.
  * Komponen yang sama dipakai untuk pratinjau struk di layar.
  */
+import { usaha } from '@/lib/katalog'
 import type { CSSProperties, ReactNode } from 'react'
-import { usaha } from '@/content/usaha'
 import { kanalById } from '@/lib/harga'
 import { gelasAktif, kembaliGanti } from '@/lib/laporan'
 import { judulGelas, ringkasKustom } from '@/lib/gelas'
@@ -85,8 +85,8 @@ const tengah: CSSProperties = { textAlign: 'center' }
 function Kepala() {
   return (
     <>
-      <div style={{ ...tengah, fontSize: '11pt', fontWeight: 800 }}>{usaha.nama.toUpperCase()}</div>
-      <div style={tengah}>{usaha.alamat}</div>
+      <div style={{ ...tengah, fontSize: '11pt', fontWeight: 800 }}>{usaha().nama.toUpperCase()}</div>
+      <div style={tengah}>{usaha().alamat}</div>
     </>
   )
 }

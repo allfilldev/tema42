@@ -1,7 +1,7 @@
 'use client'
+import { namaBahan } from '@/lib/katalog'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { namaBahan } from '@/content/menu'
 import { gantiMenu } from '@/lib/aksi'
 import { daftarPengganti } from '@/lib/gantiMenu'
 import { gelasAktif } from '@/lib/laporan'
@@ -31,7 +31,7 @@ export function PitaGantiMenu({ data, habis, tablet, onGanti }: { data: Transaks
   const kena = data.filter((t) => gelasPerluGanti(t, habis).length)
   if (!kena.length) return null
   const bahan = [...new Set(kena.flatMap((t) => gelasPerluGanti(t, habis).flatMap((g) => stop(g, habis))))]
-  const namaB = bahan.map((b) => namaBahan[b]).join(' dan ')
+  const namaB = bahan.map((b) => namaBahan(b)).join(' dan ')
   const nomor = kena.map((t) => fmtNomor(t.nomor))
   const teks =
     kena.length === 1

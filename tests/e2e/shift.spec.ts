@@ -1,11 +1,12 @@
 /** Kas, Tutup shift, Laporan, dan CSV menghasilkan angka yang sama (PRD 14.9, S14, S15). */
 import { readFile } from 'node:fs/promises'
-import { angkaLaporan, cetakan, expect, masuk, tabel, test } from './bantu'
+import { angkaLaporan, cetakan, expect, masuk, PIN_OWNER, tabel, test } from './bantu'
 
 const angka = (s: string | null) => Number((s ?? '').replace(/[^\d]/g, '')) * ((s ?? '').includes('−') ? -1 : 1)
 
 test('kas keluar, tutup shift dengan selisih kurang 3.000, laporan dan CSV cocok', async ({ page }) => {
-  await masuk(page)
+  // Owner: Laporan dan CSV khusus owner.
+  await masuk(page, { pin: PIN_OWNER })
 
   // S14: kas keluar Buah dadakan 35.000.
   await page.getByRole('link', { name: 'Kas', exact: true }).click()
@@ -47,9 +48,12 @@ test('kas keluar, tutup shift dengan selisih kurang 3.000, laporan dan CSV cocok
   expect(shift).toMatchObject({ seharusnya, selisih: -3_000, catatan: 'Receh kurang' })
   expect(shift.ditutupPada).toBeGreaterThan(0)
 
-  // Setelah tutup: masuk lagi ke Buka shift, Laporan menampilkan selisih kas.
+  // Setelah tutup: kasir masuk ke Buka shift, owner ke panel owner. Laporan menampilkan selisih kas.
   await masuk(page)
   await expect(page).toHaveURL(/buka-shift/)
+  await page.evaluate(() => sessionStorage.clear())
+  await masuk(page, { pin: PIN_OWNER })
+  await expect(page).toHaveURL(/\/owner$/)
   await page.goto('/kasir/laporan')
   await expect(angkaLaporan(page, 'Selisih kas')).toHaveText('−Rp3.000')
   await expect(angkaLaporan(page, 'Penjualan')).toHaveText(`Rp${penjualan.toLocaleString('id-ID')}`)

@@ -1,7 +1,7 @@
 'use client'
+
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { warnaBahan } from '@/content/menu'
 import { db } from '@/lib/db'
 import { buatLaporan, type Laporan } from '@/lib/laporan'
 import { angka, ribuan, rp } from '@/lib/format'
@@ -18,7 +18,7 @@ import { KepalaHP } from '@/components/kasir/NavHP'
 
 type Rentang = { jenis: 'hari' } | { jenis: '7hari' } | { jenis: 'tanggal'; tanggal: string }
 
-const WARNA_LAPORAN_KOSONG: [string, string, string] = [warnaBahan.jambu, warnaBahan.mangga, warnaBahan.naga]
+const WARNA_LAPORAN_KOSONG: [string, string, string] = ['#F4858E', '#FFA91F', '#C93A8B']
 const dua = (n: number) => String(n).padStart(2, '0')
 
 /** Tanggal usaha di rentang, dari yang paling lama. */
@@ -138,7 +138,7 @@ export function LayarLaporan() {
 const pilihan = (on: boolean, tablet: boolean, extra?: string) =>
   kelasTombol(on ? 'gelap' : 'garis', 'md', cx(on && 'border-0', !tablet && cx('flex-1 px-0', extra)))
 
-function Angka({ label, nilai, besar, redup, tablet }: { label: string; nilai: string; besar?: boolean; redup?: boolean; tablet: boolean }) {
+export function Angka({ label, nilai, besar, redup, tablet }: { label: string; nilai: string; besar?: boolean; redup?: boolean; tablet: boolean }) {
   return (
     <div className="min-w-0">
       <div className={cx('text-teks-kedua', tablet || besar ? 'text-[17px]' : 'text-base')}>{label}</div>

@@ -1,4 +1,4 @@
-import { usaha } from '@/content/usaha'
+import { usaha } from '@/lib/katalog'
 import { db } from '../db'
 import { uid } from '../id'
 import { nominalBatal } from '../laporan'
@@ -16,7 +16,7 @@ export const lewatBawaan = (t: Pick<Transaksi, 'bayar'>): LewatBatal => (t.bayar
  * nomor tidak dipakai ulang. Nominal dikembalikan = penjualan saat itu.
  */
 export async function batalkan(o: { trxId: string; alasan: string; catatan?: string; lewat?: LewatBatal }): Promise<Transaksi> {
-  if (!(usaha.alasanBatal as readonly string[]).includes(o.alasan)) throw new AksiGagal('Pilih alasan dulu.')
+  if (!(usaha().alasanBatal as readonly string[]).includes(o.alasan)) throw new AksiGagal('Pilih alasan dulu.')
   if (o.alasan === 'Lainnya' && !o.catatan?.trim()) throw new AksiGagal('Tulis alasannya.')
   const d = db()
   return d.transaction('rw', [d.shift, d.transaksi, d.stamp], async () => {

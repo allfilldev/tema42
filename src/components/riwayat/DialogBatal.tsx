@@ -1,6 +1,6 @@
 'use client'
+import { usaha } from '@/lib/katalog'
 import { useState } from 'react'
-import { usaha } from '@/content/usaha'
 import { teks } from '@/content/teks'
 import { batalkan, lewatBawaan, type LewatBatal } from '@/lib/aksi'
 import { nominalBatal } from '@/lib/laporan'
@@ -59,7 +59,7 @@ export function DialogBatal({ t, alasanAwal, tablet, onTutup }: { t: Transaksi; 
       <div className="flex flex-col gap-2">
         <div className="text-[17px] font-bold">Alasannya</div>
         <div role="group" aria-label="Alasan" className={cx('grid gap-2', tablet ? 'grid-cols-3' : 'grid-cols-2')}>
-          {usaha.alasanBatal.map((a) => (
+          {usaha().alasanBatal.map((a) => (
             <button key={a} type="button" aria-pressed={alasan === a} onClick={() => setAlasan(a)} className={cx(pilih, alasan === a ? ON : OFF)}>
               {a}
             </button>

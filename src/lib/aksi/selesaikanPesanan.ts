@@ -1,6 +1,6 @@
 import { kanalById, total as hitungTotal } from '../harga'
 import { lengkapiGelas } from '../gelas'
-import { stop } from '../bahan'
+import { menuTersedia, stop } from '../bahan'
 import { bagianQris, bagianTunai, diterima, kembalian, qrisCampurValid } from '../bayar'
 import { bisaGratis, hpValid, saldoBaru, stampMasuk } from '../stamp'
 import { db } from '../db'
@@ -41,6 +41,7 @@ export async function selesaikanPesanan(o: InputPesanan): Promise<Transaksi> {
     const habis = (await d.bahanHabis.toArray()).map((b) => b.bahan as BahanId)
     const kena = o.gelas.find((g) => stop(g, habis).length)
     if (kena) throw new AksiGagal('Ada gelas yang bahannya habis. Ganti gelasnya dulu.')
+    if (o.gelas.some((g) => !menuTersedia(g))) throw new AksiGagal('Ada menu yang tidak dijual lagi. Ganti gelasnya dulu.')
 
     // Ojol tidak bisa memakai stamp; gratis maksimal satu gelas, bukan Tambahan.
     const stampDipakai = !ojol && o.stamp && hpValid(o.stamp.hp) ? o.stamp : undefined

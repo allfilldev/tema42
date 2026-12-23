@@ -10,7 +10,7 @@ import { AksiGagal, sekarang, shiftTerbukaDi } from './umum'
  * dua tab yang membuka bersamaan diserialkan oleh transaksi rw dan yang kedua ditolak.
  * `bahanAda` = bahan yang ditandai "Sudah ada lagi" di layar Buka shift.
  */
-export async function bukaShift(o: { kasir: string; modalAwal: number; bahanAda?: BahanId[] }): Promise<{ shift: Shift; pertama: boolean }> {
+export async function bukaShift(o: { kasir: string; akunId?: string; modalAwal: number; bahanAda?: BahanId[] }): Promise<{ shift: Shift; pertama: boolean }> {
   if (!Number.isInteger(o.modalAwal) || o.modalAwal < 0) throw new AksiGagal('Modal awal tidak valid.')
   const d = db()
   const hasil = await d.transaction('rw', d.shift, d.bahanHabis, async () => {
@@ -18,7 +18,7 @@ export async function bukaShift(o: { kasir: string; modalAwal: number; bahanAda?
     const semua = await d.shift.toArray()
     const t = sekarang()
     const tanggal = tanggalJakarta(t)
-    const shift: Shift = { id: uid('s-'), tanggal, urutan: urutanShift(semua, tanggal), kasir: o.kasir, modalAwal: o.modalAwal, dibukaPada: t }
+    const shift: Shift = { id: uid('s-'), tanggal, urutan: urutanShift(semua, tanggal), kasir: o.kasir, ...(o.akunId ? { akunId: o.akunId } : {}), modalAwal: o.modalAwal, dibukaPada: t }
     await d.shift.add(shift)
     if (o.bahanAda?.length) await d.bahanHabis.bulkDelete(o.bahanAda)
     return { shift, pertama: semua.length === 0 }

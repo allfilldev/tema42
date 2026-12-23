@@ -1,12 +1,13 @@
 'use client'
+import { usaha } from '@/lib/katalog'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useJumlahMenunggu, type MEMUAT } from '@/lib/hooks'
-import { usaha } from '@/content/usaha'
 import { useUi } from '@/store/ui'
 import { cx } from '@/lib/cx'
 import { TautanTombol, Tombol } from '@/components/ui/Tombol'
-import type { Shift } from '@/lib/tipe'
+import { bolehBuka } from '@/content/akses'
+import type { Akun, Shift } from '@/lib/tipe'
 
 export const MENU_UTAMA = [
   { href: '/kasir', nama: 'Pesanan' },
@@ -17,7 +18,7 @@ export const MENU_UTAMA = [
 ] as const
 
 /** Nav atas tablet (canvas Tuang-Pesanan, tinggi 64). */
-export function NavAtas({ shift }: { shift: Shift | undefined | typeof MEMUAT }) {
+export function NavAtas({ shift, akun }: { shift: Shift | undefined | typeof MEMUAT; akun: Akun }) {
   const path = usePathname()
   const menunggu = useJumlahMenunggu()
   const buka = useUi((s) => s.bukaDialog)
@@ -25,11 +26,11 @@ export function NavAtas({ shift }: { shift: Shift | undefined | typeof MEMUAT })
   return (
     <header className="flex h-16 shrink-0 items-center border-b border-garis bg-white px-5">
       <div className="w-[190px] shrink-0">
-        <div className="text-lg leading-[22px] font-extrabold">{usaha.nama}</div>
-        <div className="text-sm leading-[18px] text-teks-kedua">{s ? `${s.kasir}, shift ${s.urutan}` : 'Belum ada shift'}</div>
+        <div className="text-lg leading-[22px] font-extrabold">{usaha().nama}</div>
+        <div className="truncate text-sm leading-[18px] text-teks-kedua">{s ? `${akun.nama}, shift ${s.urutan}` : `${akun.nama}, belum ada shift`}</div>
       </div>
       <nav aria-label="Menu utama" className="flex min-w-0 flex-1 items-center">
-        {MENU_UTAMA.map((m) => {
+        {MENU_UTAMA.filter((m) => bolehBuka(m.href, akun.role)).map((m) => {
           const aktif = m.href === '/kasir' ? path === '/kasir' : path.startsWith(m.href)
           return (
             <Link
@@ -52,12 +53,19 @@ export function NavAtas({ shift }: { shift: Shift | undefined | typeof MEMUAT })
           )
         })}
       </nav>
-      {s && (
-        <div className="flex items-center gap-2">
-          <TautanTombol href="/kasir/kas">Kas</TautanTombol>
-          <Tombol onClick={() => buka('bahanHabis')}>Bahan habis</Tombol>
-        </div>
-      )}
+      <div className="flex items-center gap-2">
+        {s && (
+          <>
+            <TautanTombol href="/kasir/kas">Kas</TautanTombol>
+            <Tombol onClick={() => buka('bahanHabis')}>Bahan habis</Tombol>
+          </>
+        )}
+        {akun.role === 'owner' && (
+          <TautanTombol href="/owner" varian="gelap" className="text-white!">
+            Owner
+          </TautanTombol>
+        )}
+      </div>
     </header>
   )
 }

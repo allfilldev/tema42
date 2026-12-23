@@ -1,5 +1,6 @@
-import Image from 'next/image'
-import { fotoMenu, namaBahan, type BahanId, type Menu } from '@/content/menu'
+import { namaBahan, type Menu } from '@/lib/katalog'
+import { FotoMenu } from '@/components/Foto'
+import type { BahanId } from '@/lib/tipe'
 import { angka } from '@/lib/format'
 import { cx } from '@/lib/cx'
 
@@ -44,14 +45,11 @@ export function UbinMenu({
       )}
     >
       {!habis && (
-        <Image
-          src={fotoMenu(menu.slug)}
-          alt=""
-          width={ukuranFoto}
-          height={ukuranFoto}
-          unoptimized
+        <FotoMenu
+          menu={menu}
+          ukuran={ukuranFoto}
           className={cx(
-            'absolute right-1 bottom-1 block rounded-tombol object-cover',
+            'absolute right-1 bottom-1',
             // Foto mengikuti ukuran ubin: 52 px di 1280 × 800, mengecil di ubin sempit atau pendek, membesar di desktop.
             isi && (tambahan ? 'size-[min(44px,calc(100cqh+10px),34cqw)] 2xl:size-[min(64px,calc(100cqh+10px),34cqw)]' : 'size-[min(52px,calc(70cqh+4px),54cqw)] 2xl:size-[min(88px,calc(70cqh+4px),54cqw)]'),
           )}
@@ -64,7 +62,7 @@ export function UbinMenu({
         <span className="sr-only">, </span>
       </span>
       <span className="relative z-10 text-[15px] leading-[17px] font-medium @max-[112px]:text-sm">
-        {habis ? `${namaBahan[habis]} habis` : angka(harga)}
+        {habis ? `${namaBahan(habis)} habis` : angka(harga)}
         {jumlah > 0 && !habis && <span className="sr-only">, {jumlah} di keranjang</span>}
       </span>
       {jumlah > 0 && !habis && (

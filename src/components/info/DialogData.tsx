@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react'
 import { pulihkan, ringkasCadangan, type FileCadangan } from '@/lib/cadangan'
 import { resetDemo } from '@/lib/aksiData'
+import { kembalikanKatalogBawaan } from '@/lib/aksi'
 import { formatTanggal, formatWaktuPanjang } from '@/lib/waktu'
 import { useKeranjang } from '@/store/keranjang'
 import { toastGagal, useUi } from '@/store/ui'
@@ -11,7 +12,7 @@ import { Sheet } from '@/components/ui/Sheet'
 import { Tombol } from '@/components/ui/Tombol'
 
 /** Kerangka konfirmasi bergaya Tuang-Batalkan (PRD 5.18). */
-function Konfirmasi({ label, judul, tablet, onTutup, children, aksi }: { label: string; judul: string; tablet: boolean; onTutup: () => void; children: ReactNode; aksi: ReactNode }) {
+export function Konfirmasi({ label, judul, tablet, onTutup, children, aksi }: { label: string; judul: string; tablet: boolean; onTutup: () => void; children: ReactNode; aksi: ReactNode }) {
   const isi = (
     <>
       <h2 className={tablet ? 'text-[30px] leading-9 font-extrabold' : 'text-[26px] leading-8 font-extrabold'}>{judul}</h2>
@@ -77,6 +78,10 @@ export function DialogPulihkan({ file, tablet, onTutup }: { file: FileCadangan; 
         <dd className="font-bold">
           {r.transaksi} transaksi, {r.shift} shift, {r.kas} catatan kas, {r.stamp} kartu stamp
         </dd>
+        <dt className="text-teks-kedua">Usaha</dt>
+        <dd className="font-bold">
+          {r.menu} menu dijual, {r.foto} foto, {r.akun ? `${r.akun} akun` : 'akun di perangkat ini tetap dipakai'}
+        </dd>
         {r.dari && r.sampai && (
           <>
             <dt className="text-teks-kedua">Tanggal</dt>
@@ -84,7 +89,7 @@ export function DialogPulihkan({ file, tablet, onTutup }: { file: FileCadangan; 
           </>
         )}
       </dl>
-      <p className={`text-teks-kedua ${teks}`}>Semua data di perangkat ini dihapus dan diganti isi file. Keranjang yang belum dibayar ikut dikosongkan.</p>
+      <p className={`text-teks-kedua ${teks}`}>Semua data di perangkat ini dihapus dan diganti isi file, termasuk menu, harga, dan akun. Keranjang yang belum dibayar ikut dikosongkan. Bila akunmu tidak ada di file, layar terkunci dan kamu masuk lagi dengan PIN dari file.</p>
     </Konfirmasi>
   )
 }
@@ -119,10 +124,55 @@ export function DialogReset({ tablet, onTutup }: { tablet: boolean; onTutup: () 
       }
     >
       <p className={tablet ? 'text-[17px] leading-6 text-teks-kedua' : 'text-base leading-[22px] text-teks-kedua'}>
-        Semua transaksi, antrian, kas, dan kartu stamp di perangkat ini dihapus, lalu diganti data contoh. Unduh cadangan dulu bila datanya masih dipakai.
+        Semua transaksi, antrian, kas, dan kartu stamp di perangkat ini dihapus, lalu diganti data contoh. Menu, harga, dan akun tidak berubah. Unduh cadangan dulu bila datanya masih dipakai.
       </p>
       <input
         aria-label="Ketik RESET untuk melanjutkan"
+        placeholder="Ketik RESET"
+        autoCapitalize="characters"
+        autoComplete="off"
+        value={ketik}
+        onChange={(e) => setKetik(e.target.value)}
+        className="h-14 w-full rounded-tombol border-[1.5px] border-tepi bg-white px-3.5 text-lg font-semibold tracking-wide"
+      />
+    </Konfirmasi>
+  )
+}
+
+/** Kembalikan menu, harga, bahan, kanal, dan aturan ke bawaan: ketik RESET. Foto unggahan ikut dihapus. */
+export function DialogMenuBawaan({ tablet, onTutup }: { tablet: boolean; onTutup: () => void }) {
+  const toast = useUi((s) => s.tampilkanToast)
+  const [ketik, setKetik] = useState('')
+  const [sibuk, setSibuk] = useState(false)
+  const siap = ketik.trim().toUpperCase() === 'RESET'
+  const jalan = async () => {
+    setSibuk(true)
+    try {
+      await kembalikanKatalogBawaan()
+      toast('Menu dan aturan kembali ke bawaan.')
+      onTutup()
+    } catch (e) {
+      toastGagal(e)
+      setSibuk(false)
+    }
+  }
+  return (
+    <Konfirmasi
+      label="Kembalikan menu bawaan"
+      judul="Kembalikan menu bawaan?"
+      tablet={tablet}
+      onTutup={onTutup}
+      aksi={
+        <Tombol varian="batal" disabled={!siap || sibuk} ikon={<Ikon nama="hapus" ukuran={20} />} className={tablet ? 'h-16 text-lg' : 'h-15 flex-1 text-[17px]'} onClick={jalan}>
+          {siap ? 'Kembalikan sekarang' : 'Ketik RESET dulu'}
+        </Tombol>
+      }
+    >
+      <p className={tablet ? 'text-[17px] leading-6 text-teks-kedua' : 'text-base leading-[22px] text-teks-kedua'}>
+        Semua menu, harga, bahan, topping, kanal, dan aturan usaha kembali seperti contoh awal. Foto unggahan dihapus. Transaksi dan akun tidak berubah.
+      </p>
+      <input
+        aria-label="Ketik RESET untuk mengembalikan menu bawaan"
         placeholder="Ketik RESET"
         autoCapitalize="characters"
         autoComplete="off"

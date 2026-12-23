@@ -1,6 +1,6 @@
 /** Cadangan, reset, pulihkan, penyimpanan penuh dan diblokir (PRD 14.10, 14.11). */
 import type { Page } from '@playwright/test'
-import { expect, masuk, tabel, test, ubin } from './bantu'
+import { expect, masuk, PIN_OWNER, tabel, test, ubin } from './bantu'
 
 const jumlah = async (page: Page) => ({
   transaksi: (await tabel(page, 'transaksi')).length,
@@ -9,7 +9,7 @@ const jumlah = async (page: Page) => ({
 })
 
 test('unduh cadangan, reset, lalu pulihkan mengembalikan jumlah transaksi, kas, dan kartu stamp yang sama', async ({ page }) => {
-  await masuk(page)
+  await masuk(page, { pin: PIN_OWNER })
   // Satu catatan kas tambahan supaya isinya berbeda dari data demo baru.
   await page.goto('/kasir/kas')
   await page.getByRole('button', { name: 'Galon' }).click()
@@ -18,7 +18,7 @@ test('unduh cadangan, reset, lalu pulihkan mengembalikan jumlah transaksi, kas, 
   await expect(page.getByText(/dicatat\.$/)).toBeVisible()
   const sebelum = await jumlah(page)
 
-  await page.goto('/kasir/info')
+  await page.goto('/owner/data')
   const [unduh] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Unduh cadangan' }).click()])
   expect(unduh.suggestedFilename()).toMatch(/^braga-juice-cadangan-\d{4}-\d{2}-\d{2}\.json$/)
   const file = (await unduh.path())!
@@ -39,8 +39,8 @@ test('unduh cadangan, reset, lalu pulihkan mengembalikan jumlah transaksi, kas, 
 })
 
 test('file cadangan lain ditolak dengan pesan jelas', async ({ page }) => {
-  await masuk(page)
-  await page.goto('/kasir/info')
+  await masuk(page, { pin: PIN_OWNER })
+  await page.goto('/owner/data')
   await page.locator('input[type=file]').setInputFiles({ name: 'lain.json', mimeType: 'application/json', buffer: Buffer.from('{"aplikasi":"lain","versi":1}') })
   await expect(page.getByText(/bukan cadangan Braga Juice/)).toBeVisible()
 })
@@ -78,7 +78,7 @@ test('penyimpanan diblokir: layar diblokir, lalu pakai tanpa simpan dengan pita 
   await expect(page.getByText('Mode tanpa simpan. Data hilang saat tab ditutup.')).toBeVisible()
   await page.getByRole('button', { name: /data contoh/ }).click()
   for (const d of '1234') await page.getByRole('button', { name: d, exact: true }).click()
-  await page.getByRole('button', { name: 'Masuk' }).click()
+  await page.getByRole('button', { name: /^Masuk sebagai/ }).click()
   await expect(page).toHaveURL(/\/kasir$/)
   await expect(page.getByText('Mode tanpa simpan. Data hilang saat tab ditutup.')).toBeVisible()
 })

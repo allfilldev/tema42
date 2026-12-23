@@ -1,5 +1,5 @@
 /** Shift, nomor antrian, dan hitung laci (PRD 5.2, 6.4). Murni. */
-import { usaha } from '@/content/usaha'
+import { usaha } from '@/lib/katalog'
 import { nomor as formatNomor } from './format'
 import type { Kas, Shift, Transaksi } from './tipe'
 
@@ -60,8 +60,8 @@ export function rincianLaci(shift: Pick<Shift, 'id' | 'modalAwal'>, transaksi: r
 export const selisih = (dihitung: number, seharusnya: number) => dihitung - seharusnya
 
 /** Kunci pecahan: nilai uang kertas sebagai string, ditambah 'koin'. */
-export const KUNCI_PECAHAN = [...usaha.pecahan.map(String), 'koin'] as const
+export const kunciPecahan = (): string[] => [...usaha().pecahan.map(String), 'koin']
 
 export function totalPecahan(pecahan: Record<string, number>): number {
-  return Object.entries(pecahan).reduce((a, [k, n]) => a + (k === 'koin' ? usaha.koin : Number(k)) * (n || 0), 0)
+  return Object.entries(pecahan).reduce((a, [k, n]) => a + (k === 'koin' ? usaha().koin : Number(k)) * (n || 0), 0)
 }

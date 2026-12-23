@@ -1,8 +1,8 @@
 'use client'
+import { usaha } from '@/lib/katalog'
 import { useRouter } from 'next/navigation'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
-import { usaha } from '@/content/usaha'
+import { useEffect, useMemo, useState } from 'react'
 import { teks } from '@/content/teks'
 import { TigaGelas } from '@/components/GelasIlustrasi'
 import { ShowcaseCTA } from '@/components/ShowcaseCTA'
@@ -13,7 +13,9 @@ import { Toast } from '@/components/ui/Toast'
 import { studioWaUrl } from '@/content/site'
 import { mulaiKosong, sudahDibuka, shiftTerbuka } from '@/lib/aksi'
 import { muatDemo } from '@/lib/demo'
-import { bacaGagal, bukaKunci, JEDA_MS, MAKS_SALAH, tulisGagal } from '@/lib/kunci'
+import { bacaGagal, JEDA_MS, masukSesi, MAKS_SALAH, tulisGagal } from '@/lib/kunci'
+import { cocokPin } from '@/lib/pin'
+import { db } from '@/lib/db'
 import { useSekarang, useTablet } from '@/lib/hooks'
 import { formatJam, formatTanggalTanpaTahun, formatWaktuPanjang, tanggalJakarta } from '@/lib/waktu'
 import { toastGagal } from '@/store/ui'
@@ -32,10 +34,13 @@ export function LayarLogin() {
 
   const sisaJeda = Math.max(0, Math.ceil((gagal.jedaSampai - kini) / 1000))
   const terjeda = sisaJeda > 0
-  const benar = pin === usaha.pin
+  const akunAktif = useLiveQuery(async () => (await db().akun.toArray()).filter((a) => a.aktif), [])
+  // PIN per orang: PIN menentukan akun dan role-nya.
+  const akun = useMemo(() => (pin.length === 4 ? akunAktif?.find((a) => cocokPin(pin, a)) : undefined), [pin, akunAktif])
+  const benar = !!akun
 
   useEffect(() => {
-    if (pin.length < 4 || benar) return
+    if (pin.length < 4 || benar || !akunAktif) return
     const t = setTimeout(() => {
       const jumlah = gagal.jumlah + 1
       const g = jumlah >= MAKS_SALAH ? { jumlah: 0, jedaSampai: Date.now() + JEDA_MS } : { jumlah, jedaSampai: 0 }
@@ -45,7 +50,7 @@ export function LayarLogin() {
       setPin('')
     }, 250)
     return () => clearTimeout(t)
-  }, [pin, benar, gagal.jumlah])
+  }, [pin, benar, gagal.jumlah, akunAktif])
 
   const tekan = (k: TombolKeypad) => {
     if (terjeda) return
@@ -54,10 +59,12 @@ export function LayarLogin() {
   }
 
   const masuk = async () => {
-    bukaKunci()
+    if (!akun) return
+    masukSesi(akun)
     tulisGagal({ jumlah: 0, jedaSampai: 0 })
     const s = await shiftTerbuka()
-    router.push(s ? '/kasir' : '/kasir/buka-shift')
+    // Owner tanpa shift masuk ke panel owner; kasir tanpa shift ke Buka shift.
+    router.push(s ? '/kasir' : akun.role === 'owner' ? '/owner' : '/kasir/buka-shift')
   }
 
   const mulai = async (demo: boolean) => {
@@ -107,7 +114,7 @@ export function LayarLogin() {
         <div className="grid h-full min-h-[640px] w-full grid-cols-[minmax(0,1fr)_520px] 2xl:grid-cols-[minmax(0,1fr)_600px]">
           <main className="flex flex-col px-14 py-12">
             <div className="text-lg text-teks-kedua">{formatWaktuPanjang(kini)}</div>
-            <h1 className="mt-2.5 text-[76px] leading-20 font-black">{usaha.nama}</h1>
+            <h1 className="mt-2.5 text-[76px] leading-20 font-black">{usaha().nama}</h1>
             <p className="mt-1.5 text-2xl leading-8">{teks.tagline}</p>
             <TigaGelas className="mt-[34px] 2xl:h-auto 2xl:w-[640px]" />
             <div className="flex-1" />
@@ -120,7 +127,7 @@ export function LayarLogin() {
             <Keypad latar="abu" tinggi="h-19" onTekan={tekan} className={cx(terjeda && 'pointer-events-none opacity-40')} />
             {benar ? (
               <Tombol varian="utama" className="h-17 text-[22px]" onClick={masuk} data-autofocus>
-                Masuk
+                Masuk sebagai {akun?.nama}
               </Tombol>
             ) : (
               <div className="h-17 text-center text-lg leading-6">{keterangan}</div>
@@ -141,7 +148,7 @@ export function LayarLogin() {
           </div>
           {/* Nama dua baris supaya muat di samping gelas, sampai lebar 320 px. */}
           <h1 className="mt-1 text-[clamp(38px,12vw,48px)] leading-[0.95] font-black">
-            {usaha.nama.split(' ').map((k, i) => (
+            {usaha().nama.split(' ').map((k, i) => (
               <span key={i} className="block">
                 {k}
               </span>
@@ -158,7 +165,7 @@ export function LayarLogin() {
       <div className="mt-3 h-15">
         {benar ? (
           <Tombol varian="utama" className="h-15 w-full text-xl font-extrabold" onClick={masuk}>
-            Masuk
+            Masuk sebagai {akun?.nama}
           </Tombol>
         ) : (
           <div className="text-center text-[17px] leading-6">

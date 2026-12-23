@@ -1,7 +1,8 @@
 'use client'
-import Image from 'next/image'
+import { daftarBahan, namaBahan } from '@/lib/katalog'
+import { FotoBahan } from '@/components/Foto'
+import type { BahanId } from '@/lib/tipe'
 import { useState } from 'react'
-import { BAHAN, fotoBahan, namaBahan, warnaBahan, type BahanId } from '@/content/menu'
 import { teks } from '@/content/teks'
 import { dampak } from '@/lib/bahan'
 import { simpanBahan } from '@/lib/aksi'
@@ -30,7 +31,7 @@ function IsiBahanHabis({ awal, onTutup, tablet }: { awal: BahanId[]; onTutup: ()
   }
   const daftar = (
     <div role="group" aria-label="Bahan" className={tablet ? 'grid grid-cols-5 gap-2' : 'grid grid-cols-2 content-start gap-1.5'}>
-      {BAHAN.map((b) => {
+      {daftarBahan().map((b) => b.id).map((b) => {
         const on = draf.includes(b)
         return (
           <button
@@ -44,13 +45,8 @@ function IsiBahanHabis({ awal, onTutup, tablet }: { awal: BahanId[]; onTutup: ()
               on ? 'border-tinta bg-tinta px-3 text-white' : 'border-tepi bg-white px-2',
             )}
           >
-            {!on &&
-              (fotoBahan(b) ? (
-                <Image src={fotoBahan(b)} alt="" width={tablet ? 38 : 40} height={tablet ? 38 : 40} unoptimized className="block shrink-0" />
-              ) : (
-                <span aria-hidden="true" className="size-[18px] rounded-full" style={{ background: warnaBahan[b] }} />
-              ))}
-            <span className="flex-1 truncate text-left">{namaBahan[b]}</span>
+            {!on && <FotoBahan id={b} ukuran={tablet ? 38 : 40} />}
+            <span className="flex-1 truncate text-left">{namaBahan(b)}</span>
             {on && <span className={tablet ? 'text-sm' : 'text-[15px]'}>habis</span>}
           </button>
         )

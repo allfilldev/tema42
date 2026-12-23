@@ -1,6 +1,6 @@
-/** Harga gelas per kanal (PRD 6.1). Murni: tanpa React dan Dexie. */
-import { menuBySlug, RACIK, TOPPING, UKURAN, type BahanId } from '@/content/menu'
-import { daftarKanal, usaha, type Kanal, type KanalId } from '@/content/usaha'
+/** Harga gelas per kanal (PRD 6.1). Murni terhadap katalog aktif: tanpa React dan Dexie. */
+import { cariKanal, cariMenu, cariTopping, katalog, KATEGORI_TAMBAHAN, ukuranBesar, usaha, type Kanal } from '@/lib/katalog'
+import type { BahanId, KanalId } from '@/lib/tipe'
 
 /** Bagian gelas yang menentukan harga. */
 export interface DasarHarga {
@@ -11,22 +11,22 @@ export interface DasarHarga {
   gratis?: boolean
 }
 
-export const kanalById = (id: KanalId): Kanal => daftarKanal.find((k) => k.id === id) ?? daftarKanal[0]
+export const kanalById = (id: KanalId): Kanal => cariKanal(id)
 
-export const adalahTambahan = (g: Pick<DasarHarga, 'menu'>) => g.menu !== 'racik' && menuBySlug.get(g.menu)?.kategori === 'tambahan'
+export const adalahTambahan = (g: Pick<DasarHarga, 'menu'>) => g.menu !== 'racik' && cariMenu(g.menu)?.kategori === KATEGORI_TAMBAHAN
 
 export function hargaBuah(id: BahanId): number {
-  const b = RACIK.buah.find((x) => x.id === id)
-  if (!b) throw new Error(`Buah racik tidak dikenal: ${id}`)
-  return b.harga
+  // Semua buah racik di katalog, termasuk yang bahannya sedang nonaktif (gelas lama tetap terhitung).
+  const b = katalog().racik.buah.find((x) => x.id === id)
+  // Buah yang sudah dihapus dari katalog: 0, gelasnya ditahan oleh masalahGelas (lib/bahan).
+  return b?.harga ?? 0
 }
 
 /** Harga menu sebelum ukuran dan topping. Untuk racik: dasar + harga buah. */
 export function dasarMenu(g: DasarHarga): number {
-  if (g.menu === 'racik') return RACIK.dasar + (g.buah ?? []).reduce((a, f) => a + hargaBuah(f), 0)
-  const m = menuBySlug.get(g.menu)
-  if (!m) throw new Error(`Menu tidak dikenal: ${g.menu}`)
-  return m.harga
+  if (g.menu === 'racik') return katalog().racik.dasar + (g.buah ?? []).reduce((a, f) => a + hargaBuah(f), 0)
+  const m = cariMenu(g.menu)
+  return m?.harga ?? 0
 }
 
 function hargaKhusus(g: DasarHarga, kanal: Kanal): number | undefined {
@@ -41,14 +41,14 @@ export function dasar(g: DasarHarga, kanal: Kanal = kanalById('ambil')): number 
 /** Ukuran + topping. Tambahan tidak punya kustom. */
 export function ekstra(g: DasarHarga): number {
   if (adalahTambahan(g)) return 0
-  const top = g.topping.reduce((a, id) => a + (TOPPING.find((t) => t.id === id)?.harga ?? 0), 0)
-  return (g.besar ? UKURAN.besar : 0) + top
+  const top = g.topping.reduce((a, id) => a + (cariTopping(id)?.harga ?? 0), 0)
+  return (g.besar ? ukuranBesar() : 0) + top
 }
 
 export const sebelum = (g: DasarHarga, kanal: Kanal = kanalById('ambil')) => dasar(g, kanal) + ekstra(g)
 
 /** Naikkan persen kanal lalu bulatkan ke atas per gelas. */
-export function naik(n: number, persen: number, bulat: number = usaha.bulatkan): number {
+export function naik(n: number, persen: number, bulat: number = usaha().bulatkan): number {
   if (persen === 0) return n
   return Math.ceil((n * (100 + persen)) / (100 * bulat)) * bulat
 }

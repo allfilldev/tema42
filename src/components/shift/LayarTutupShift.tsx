@@ -1,13 +1,13 @@
 'use client'
+import { usaha } from '@/lib/katalog'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { usaha } from '@/content/usaha'
 import { db } from '@/lib/db'
 import { hitungLaciSekarang, tutupShift } from '@/lib/aksi'
-import { KUNCI_PECAHAN, totalPecahan } from '@/lib/shift'
+import { kunciPecahan, totalPecahan } from '@/lib/shift'
 import { ketikNominal } from '@/lib/keypad'
-import { bukaKunci, kunciLayar } from '@/lib/kunci'
+import { kunciLayar, masukSesi, sesi } from '@/lib/kunci'
 import { cetakRingkasanShift } from '@/lib/cetak'
 import { angka, ribuan, rp } from '@/lib/format'
 import { formatJam } from '@/lib/waktu'
@@ -25,8 +25,8 @@ const CARA: { id: Cara; nama: string }[] = [
   { id: 'pecahan', nama: 'Per pecahan' },
   { id: 'total', nama: 'Total langsung' },
 ]
-const NILAI: Record<string, number> = Object.fromEntries(KUNCI_PECAHAN.map((k) => [k, k === 'koin' ? usaha.koin : Number(k)]))
-const kosong = () => Object.fromEntries(KUNCI_PECAHAN.map((k) => [k, 0])) as Record<string, number>
+const nilaiPecahan = (k: string) => (k === 'koin' ? usaha().koin : Number(k))
+const kosong = () => Object.fromEntries(kunciPecahan().map((k) => [k, 0])) as Record<string, number>
 
 /** Pesanan lunas yang belum diambil, di tanggal mana pun. */
 const useMasihAntre = () => useLiveQuery(() => db().transaksi.filter((t) => t.status === 'lunas' && t.antrian !== 'diambil').count(), [], 0)
@@ -57,6 +57,7 @@ export function LayarTutupShift() {
   const tutup = async () => {
     setSibuk(true)
     // Kunci dulu supaya penjaga rute langsung ke Login, bukan ke Buka shift.
+    const lama = sesi()
     kunciLayar()
     try {
       const s = await tutupShift(cara === 'pecahan' ? { pecahan, catatan } : { dihitung: total, catatan })
@@ -64,7 +65,7 @@ export function LayarTutupShift() {
       // Ringkasan shift dicetak di kertas 58 mm. Area cetak ada di layout akar, jadi tetap ada setelah pindah ke Login.
       cetakRingkasanShift(s).catch(() => undefined)
     } catch (e) {
-      bukaKunci()
+      if (lama) masukSesi({ id: lama.akunId, nama: lama.nama, role: lama.role })
       toastGagal(e)
       setSibuk(false)
     }
@@ -83,7 +84,7 @@ export function LayarTutupShift() {
     </Pita>
   )
 
-  const baris = KUNCI_PECAHAN.map((k) => (
+  const baris = kunciPecahan().map((k) => (
     <div
       key={k}
       className={cx(
@@ -91,7 +92,7 @@ export function LayarTutupShift() {
         tablet ? 'h-[62px] grid-cols-[120px_48px_72px_48px_minmax(0,1fr)] gap-2.5 text-xl' : 'h-[58px] grid-cols-[minmax(0,1fr)_48px_36px_48px_84px] text-[17px]',
       )}
     >
-      <span className="font-bold">{k === 'koin' ? `Koin ${angka(usaha.koin)}` : angka(Number(k))}</span>
+      <span className="font-bold">{k === 'koin' ? `Koin ${angka(usaha().koin)}` : angka(Number(k))}</span>
       <button type="button" aria-label={`Kurangi ${k === 'koin' ? 'koin' : angka(Number(k))}`} onClick={() => ubahLembar(k, -1)} className={kelasTombol('garis', 'md', 'w-12 px-0 text-2xl')}>
         −
       </button>
@@ -101,7 +102,7 @@ export function LayarTutupShift() {
       <button type="button" aria-label={`Tambah ${k === 'koin' ? 'koin' : angka(Number(k))}`} onClick={() => ubahLembar(k, 1)} className={kelasTombol('garis', 'md', 'w-12 px-0 text-2xl')}>
         +
       </button>
-      <span className="text-right">{angka(NILAI[k] * (pecahan[k] ?? 0))}</span>
+      <span className="text-right">{angka(nilaiPecahan(k) * (pecahan[k] ?? 0))}</span>
     </div>
   ))
 

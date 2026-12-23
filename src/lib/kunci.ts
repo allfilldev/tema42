@@ -1,25 +1,49 @@
-/** Status kunci layar di sessionStorage, jadi tab baru selalu terkunci (PRD 4.4). */
-const KUNCI = 'braga-terkunci'
-const GAGAL = 'braga-gagal-pin'
+/**
+ * Sesi akun di sessionStorage, jadi tab baru selalu terkunci (PRD 4.4).
+ * Role tidak dipercaya dari sesi: penjaga rute membaca role dari akun di database (useAkunMasuk).
+ */
+import type { Akun, Role } from './tipe'
 
-export function terkunci(): boolean {
+const SESI = 'braga-sesi'
+const GAGAL = 'braga-gagal-pin'
+/** Dikirim di window setiap sesi berubah, untuk useSesi. */
+export const EVENT_SESI = 'braga-sesi'
+
+export interface Sesi {
+  akunId: string
+  nama: string
+  role: Role
+}
+
+let cache: { mentah: string | null; sesi: Sesi | null } = { mentah: null, sesi: null }
+
+export function sesi(): Sesi | null {
   try {
-    return sessionStorage.getItem(KUNCI) !== '0'
+    const mentah = sessionStorage.getItem(SESI)
+    if (mentah !== cache.mentah) {
+      const s = mentah ? (JSON.parse(mentah) as Partial<Sesi>) : null
+      cache = { mentah, sesi: s?.akunId && s.nama && (s.role === 'kasir' || s.role === 'owner') ? (s as Sesi) : null }
+    }
+    return cache.sesi
   } catch {
-    return true
+    return null
   }
 }
 
-export function bukaKunci() {
+export const terkunci = () => !sesi()
+
+export function masukSesi(a: Pick<Akun, 'id' | 'nama' | 'role'>) {
   try {
-    sessionStorage.setItem(KUNCI, '0')
+    sessionStorage.setItem(SESI, JSON.stringify({ akunId: a.id, nama: a.nama, role: a.role }))
   } catch {}
+  window.dispatchEvent(new Event(EVENT_SESI))
 }
 
 export function kunciLayar() {
   try {
-    sessionStorage.setItem(KUNCI, '1')
+    sessionStorage.removeItem(SESI)
   } catch {}
+  window.dispatchEvent(new Event(EVENT_SESI))
 }
 
 export interface GagalPin {

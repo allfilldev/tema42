@@ -23,7 +23,28 @@ pnpm install
 pnpm dev            # http://localhost:3000
 ```
 
-PIN demo: `1234`. Saat pertama dibuka, pilih "Mulai dengan data contoh" atau "Mulai kosong".
+PIN demo: kasir `1234` (Wulan), owner `4321` (Pemilik). Saat pertama dibuka, pilih "Mulai dengan data contoh" atau "Mulai kosong".
+
+### Role dan panel owner
+
+- **Kasir**: Pesanan, Antrian, Riwayat hari ini, Kas, Bahan habis, Tutup shift, Kunci, dan Buka layar antrian.
+- **Owner**: semua halaman kasir, ditambah Laporan dan panel `/owner`:
+
+  | Halaman | Isi |
+  | --- | --- |
+  | `/owner` | Ringkasan hari ini dan status shift |
+  | `/owner/menu` | Menu, harga, kategori, bahan menu, foto, urutan, dan Kembalikan menu bawaan |
+  | `/owner/pilihan` | Harga ukuran Besar, topping, catatan gelas, dan aturan Racik sendiri |
+  | `/owner/bahan` | Bahan, warna cairan, foto, dan status aktif |
+  | `/owner/usaha` | Nama dan alamat usaha, kanal ojol (persen dan harga khusus), modal, uang cepat, pembulatan, target stamp, dan aturan lain |
+  | `/owner/akun` | Akun kasir dan owner, PIN, dan status aktif |
+  | `/owner/data` | Cadangan, pulihkan, CSV, reset data demo, dan pengaturan cetak dan layar |
+
+- Setiap akun punya PIN sendiri, disimpan sebagai hash SHA-256 bergaram.
+- Menu, bahan, topping, catatan, dan kanal yang pernah dipakai transaksi hanya bisa dinonaktifkan, tidak dihapus. Transaksi lama menyimpan nama dan harga saat dijual.
+- Perubahan dari owner langsung berlaku di semua tab kasir di browser yang sama, tanpa muat ulang.
+- Foto unggahan dipotong persegi, diperkecil ke 512 px, dan disimpan di IndexedDB.
+- Tanpa backend, pemisahan role hanya berlaku di aplikasi. Data tetap bisa dibaca dari DevTools browser, jadi PIN tidak bisa dijadikan pengaman data.
 
 | Perintah | Isi |
 | --- | --- |
@@ -77,6 +98,8 @@ tests/e2e/        Playwright
 
 Uang selalu bilangan bulat rupiah. Tanggal usaha dihitung di zona Asia/Jakarta.
 
+Menu, harga, bahan, kanal, dan aturan usaha dibaca dari katalog aktif (`src/lib/katalog.ts`), yang disimpan di `meta.katalog`. File di `src/content/` hanya berisi nilai bawaan dan data contoh.
+
 ## Deploy (aaPanel, pm2)
 
 Nomor tema, port, dan folder kerja belum ditentukan (PRD 15.2). Ganti `N` dan `<port>` di bawah.
@@ -102,7 +125,8 @@ Nomor tema, port, dan folder kerja belum ditentukan (PRD 15.2). Ganti `N` dan `<
 
 - Data pengguna terikat pada domain dan nama database (`braga-juice`). Mengganti domain berarti data lama tidak terbaca.
 - Perubahan skema wajib memakai `db.version(n).upgrade()`.
-- File cadangan berisi nomor HP pelanggan tanpa enkripsi.
+- File cadangan (versi 2) berisi nomor HP pelanggan, akun (PIN dalam bentuk hash), katalog, dan foto, semuanya tanpa enkripsi. File cadangan versi 1 tetap bisa dipulihkan; akun di perangkat dipertahankan dan katalog kembali ke bawaan.
+- Reset data demo hanya mengganti transaksi, shift, kas, stamp, dan bahan habis. Menu dan akun tidak berubah.
 
 ## Batasan yang disengaja
 
